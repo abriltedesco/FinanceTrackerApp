@@ -1,0 +1,607 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Maqueta · FinanceTracker</title>
+<style>
+  :root {
+    --bg:#121316; --surface:#1c1e22; --surface2:#282b31; --line:#3a3e46;
+    --text:#ecedef; --muted:#adb2bc; --primary:#bcaaff; --on-primary:#1d123d;
+    --income:#6fd08c; --expense:#ff8f85; --saving:#82bbff;
+    --t-xl:2.25rem; --t-l:1.25rem; --t-m:1rem; --t-s:.8125rem;
+  }
+  * { box-sizing:border-box; }
+  [hidden] { display:none !important; }
+  body { margin:0; background:#060607; color:var(--text); font:var(--t-m)/1.4 Roboto,system-ui,sans-serif;
+         display:flex; justify-content:center; align-items:center; min-height:100vh; }
+  button, input { font:inherit; color:inherit; }
+  button { cursor:pointer; border:0; background:none; min-height:48px; min-width:48px; padding:0; }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--primary); outline-offset:2px; }
+  svg.i { width:24px; height:24px; flex:none; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .phone { position:relative; width:100%; max-width:412px; height:100vh; max-height:880px; background:var(--bg);
+           display:flex; flex-direction:column; overflow:hidden; }
+  @media (min-width:520px) { .phone { height:calc(100vh - 32px); border:1px solid var(--line); border-radius:32px; } }
+  .view { flex:1; display:flex; flex-direction:column; min-height:0; }
+  .scroll { flex:1; overflow-y:auto; padding:8px 16px 32px; }
+  header { display:flex; align-items:center; gap:8px; padding:12px 16px 4px; min-height:64px; }
+  h1 { font-size:var(--t-l); margin:0; font-weight:600; flex:1; }
+  h2 { font-size:var(--t-m); margin:0 0 16px; font-weight:600; display:flex; align-items:center; gap:8px; }
+  h2 svg.i { color:var(--muted); }
+  .muted { color:var(--muted); } .small { font-size:var(--t-s); }
+  .income { color:var(--income); } .expense { color:var(--expense); } .saving { color:var(--saving); }
+  .num { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .card { background:var(--surface); border-radius:20px; padding:16px; margin-bottom:12px; }
+  .line { display:flex; align-items:center; gap:12px; min-height:40px; }
+  .line > .grow { flex:1; min-width:0; }
+  .dot { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex:none;
+         color:var(--c); background:color-mix(in srgb, var(--c) 18%, transparent); }
+  .hero { font-size:var(--t-xl); font-weight:700; margin:0 0 12px; font-variant-numeric:tabular-nums; }
+  .split { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .box { background:var(--surface2); border-radius:12px; padding:12px; display:flex; gap:8px; align-items:center; min-width:0; }
+  .box strong { font-size:var(--t-m); }
+  .totals { border-top:1px solid var(--line); margin-top:8px; padding-top:8px; }
+
+  /* lista desplegable */
+  .dd { position:relative; min-width:0; }
+  .dd > button { width:100%; display:flex; align-items:center; gap:8px; background:var(--surface2); border:1px solid var(--line);
+                 border-radius:14px; padding:0 8px 0 12px; text-align:left; white-space:nowrap; }
+  .dd > button span { flex:1; overflow:hidden; text-overflow:ellipsis; }
+  .menu { position:absolute; top:calc(100% + 4px); left:0; min-width:100%; z-index:5; background:var(--surface2); border:1px solid var(--line);
+          border-radius:14px; box-shadow:0 12px 32px #000c; padding:4px; max-height:264px; overflow-y:auto; }
+  .menu.right { left:auto; right:0; }
+  .menu button { width:100%; display:flex; align-items:center; gap:12px; padding:0 12px; border-radius:10px; white-space:nowrap; text-align:left; }
+  .menu button[aria-selected="true"] { background:var(--primary); color:var(--on-primary); font-weight:600; }
+
+  .chart-legend { margin-top:12px; }
+  .donut { display:block; width:168px; height:168px; margin:0 auto; }
+  .donut text { fill:var(--text); text-anchor:middle; font-size:4px; font-weight:700; }
+  .cols { display:flex; align-items:flex-end; gap:8px; height:128px; }
+  .cols > div { flex:1; height:100%; display:flex; align-items:flex-end; justify-content:center; gap:4px; }
+  .cols i { width:40%; border-radius:4px 4px 0 0; min-height:2px; }
+  .axis { display:flex; gap:8px; margin-top:4px; }
+  .axis span { flex:1; text-align:center; }
+  .daily { display:flex; align-items:flex-end; gap:2px; height:96px; }
+  .daily i { flex:1; border-radius:2px 2px 0 0; background:var(--expense); min-height:2px; }
+  .daily i.zero { background:var(--line); }
+  .area { display:block; width:100%; height:96px; }
+
+  nav { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; background:var(--surface); border-top:1px solid var(--line); padding:8px 16px; }
+  nav button[data-tab] { display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:var(--t-s); color:var(--muted); min-height:56px; }
+  nav button[aria-current="page"] { color:var(--primary); font-weight:600; }
+  .plus { width:64px; height:64px; border-radius:22px; background:var(--primary); color:var(--on-primary); display:flex; align-items:center; justify-content:center; }
+  .plus svg.i { width:32px; height:32px; }
+
+  .amount-row { display:flex; align-items:center; gap:8px; }
+  .amount { flex:1; min-width:0; border-bottom:2px solid var(--primary); }
+  .amount input { width:100%; background:none; border:0; font-size:var(--t-xl); font-weight:700; padding:8px 0; }
+  .types { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:8px; }
+  .types button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:64px; border-radius:16px;
+                  background:var(--surface); border:2px solid transparent; font-size:var(--t-s); }
+  .types button[aria-pressed="true"] { border-color:currentColor; background:var(--surface2); font-weight:700; }
+  .pair { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+  .pair.one { grid-template-columns:1fr; }
+  .label { display:block; color:var(--muted); font-size:var(--t-s); margin-bottom:4px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:8px 4px; margin-top:16px; }
+  .grid button { display:flex; flex-direction:column; align-items:center; gap:4px; font-size:var(--t-s); min-width:0; padding:4px 0; border-radius:14px; }
+  .grid button span:last-child { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .grid .dot { width:48px; height:48px; }
+  .grid button[aria-pressed="true"] { background:var(--surface2); font-weight:700; }
+  .grid button[aria-pressed="true"] .dot { background:var(--c); color:#141518; }
+  .outline { width:100%; display:flex; align-items:center; justify-content:center; gap:8px; margin-top:8px; border:1px dashed var(--primary); border-radius:14px; color:var(--primary); }
+  .input-row { display:flex; align-items:center; gap:8px; margin-top:8px; }
+  .input-row > svg.i { color:var(--muted); }
+  .input { flex:1; min-width:0; min-height:48px; background:var(--surface2); border:1px solid var(--line); border-radius:12px; padding:8px 12px; }
+  details { margin-top:12px; }
+  summary { min-height:48px; display:flex; align-items:center; gap:8px; cursor:pointer; color:var(--primary); }
+  .error { color:var(--expense); font-size:var(--t-s); margin:4px 0 0; }
+  .footer { padding:12px 16px 16px; background:var(--surface); }
+  .primary { width:100%; min-height:56px; border-radius:28px; background:var(--primary); color:var(--on-primary); font-weight:700; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .primary:disabled { background:var(--surface2); color:var(--muted); cursor:default; }
+
+  .overlay { position:absolute; inset:0; background:#000a; display:flex; align-items:flex-end; z-index:6; }
+  .overlay.center { align-items:center; padding:24px; }
+  .dialog { background:var(--surface2); border-radius:24px; padding:24px; width:100%; max-height:100%; overflow-y:auto; }
+  .overlay:not(.center) .dialog { border-radius:24px 24px 0 0; background:var(--surface); }
+  .actions { display:flex; justify-content:flex-end; gap:16px; margin-top:16px; flex-wrap:wrap; }
+  .actions button { padding:0 16px; border-radius:24px; color:var(--primary); font-weight:600; }
+  .actions .primary { width:auto; color:var(--on-primary); min-height:48px; }
+  .actions .primary:disabled { color:var(--muted); }
+  .picks { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; margin-top:8px; justify-items:center; }
+  .picks button { border-radius:50%; width:48px; height:48px; display:flex; align-items:center; justify-content:center; border:2px solid transparent; }
+  .picks button[aria-pressed="true"] { border-color:var(--text); background:var(--surface2); }
+  .swatch { width:28px; height:28px; border-radius:50%; background:var(--c); }
+  .snack { position:absolute; left:16px; right:16px; bottom:96px; background:#ecedef; color:#17181b; border-radius:14px;
+           padding:4px 8px 4px 16px; display:flex; align-items:center; gap:12px; z-index:4; }
+  .snack span { flex:1; }
+  .snack button { color:#4b2fb0; font-weight:700; padding:0 12px; display:flex; align-items:center; gap:4px; }
+</style>
+</head>
+<body>
+<div class="phone">
+  <section class="view" id="home">
+    <header id="homeHeader"></header>
+    <div class="scroll" id="content"></div>
+    <nav aria-label="Principal" id="nav"></nav>
+  </section>
+
+  <section class="view" id="form" hidden>
+    <header id="formHeader"></header>
+    <div class="scroll" id="fields"></div>
+    <div class="footer"><button class="primary" id="save"></button></div>
+  </section>
+
+  <div class="snack" id="snack" role="status" hidden><span id="snackText"></span><button id="undo"></button></div>
+  <div class="overlay" id="sheet" hidden></div>
+  <div class="overlay center" id="overlay" hidden>
+    <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dTitle">
+      <h2 id="dTitle"></h2>
+      <div class="muted" id="dBody"></div>
+      <div class="actions"><button id="dNo"></button><button id="dYes"></button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const PATHS = {
+  cash:'<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
+  phone:'<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v4"/><path d="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"/><path d="M16 14h.01"/>',
+  down:'<path d="M12 4v15M6 13l6 6 6-6"/>', up:'<path d="M12 20V5M6 11l6-6 6 6"/>',
+  swap:'<path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/>',
+  home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
+  list:'<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', back:'<path d="M20 12H5M11 6l-6 6 6 6"/>',
+  chevron:'<path d="M6 9l6 6 6-6"/>', check:'<path d="M5 12l5 5 9-10"/>',
+  undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  person:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+  note:'<path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/>',
+  qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/>',
+  bank:'<path d="M3 10l9-6 9 6M5 10v8M10 10v8M14 10v8M19 10v8M3 21h18"/>',
+  pie:'<path d="M12 3a9 9 0 1 0 9 9h-9z"/><path d="M16 3.5a9 9 0 0 1 4.5 4.5H16z"/>',
+  bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>', trend:'<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>',
+  money:'<path d="M12 2v20M17 6H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6"/>',
+  food:'<path d="M7 3v18M4 3v5a3 3 0 0 0 6 0V3M17 21V3c-3 2-4 6-3 10h3"/>',
+  bus:'<rect x="4" y="3" width="16" height="15" rx="3"/><path d="M4 11h16M8 18v3M16 18v3M8 14.5h.01M16 14.5h.01"/>',
+  house:'<path d="M3 11l9-8 9 8v10H3z"/><path d="M9 21v-7h6v7"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+  health:'<path d="M12 21C5 16 3 12.500 3 9a4.500 4.500 0 0 1 9-1.500A4.500 4.500 0 0 1 21 9c0 3.500-2 7-9 12z"/><path d="M8 11h2l1-2 2 4 1-2h2"/>',
+  game:'<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 11v3M5.500 12.500h3M15.500 12h.01M18 13.500h.01"/>',
+  dots:'<circle cx="5" cy="12" r="1.500"/><circle cx="12" cy="12" r="1.500"/><circle cx="19" cy="12" r="1.500"/>',
+  work:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/>',
+  tag:'<path d="M3 12V3h9l9 9-9 9z"/><path d="M8 8h.01"/>',
+  gift:'<rect x="3" y="9" width="18" height="4"/><path d="M5 13v8h14v-8M12 9v12M12 9C9 9 7 8 7 6s3-3 5 3c2-6 5-5 5-3s-2 3-5 3"/>',
+  car:'<path d="M5 17H3v-5l2-6h14l2 6v5h-2M9 17h6M3 12h18"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>',
+  paw:'<circle cx="6" cy="10" r="2"/><circle cx="10" cy="5" r="2"/><circle cx="15" cy="5" r="2"/><circle cx="19" cy="10" r="2"/><path d="M8 18c0-3 2-6 4.500-6s4.500 3 4.500 6c0 2.500-2.500 2-4.500 2s-4.500.500-4.500-2z"/>',
+  book:'<path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1v14"/>',
+  shirt:'<path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/>',
+  cup:'<path d="M5 8h12v7a6 6 0 0 1-12 0zM17 10h2a2.500 2.500 0 0 1 0 5h-2M8 2v3M12 2v3"/>',
+  star:'<path d="M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100-4.400-4.300 6.100-.900z"/>',
+  plane:'<path d="M22 3L2 10l8 3 3 8z"/><path d="M10 13l5-5"/>'
+};
+const icon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
+const dot = (name, color) => `<span class="dot" style="--c:${color}">${icon(name)}</span>`;
+
+const PLACES = { EF:{ name:'Efectivo', icon:'cash' }, MP:{ name:'Mercado Pago', icon:'phone' } };
+const ACCOUNTS = {
+  'EF-D':{ name:'Efectivo', icon:'cash', color:'#d4e157' }, 'MP-D':{ name:'Mercado Pago', icon:'phone', color:'#bcaaff' },
+  'EF-A':{ name:'Ahorro efectivo', icon:'lock', color:'#82bbff' }, 'MP-A':{ name:'Ahorro MP', icon:'lock', color:'#4f83d1' }
+};
+const TYPES = { GASTO:{ name:'Gasto', icon:'up', cls:'expense' }, INGRESO:{ name:'Ingreso', icon:'down', cls:'income' }, PROPIO:{ name:'Mover', icon:'swap', cls:'' } };
+
+let categories = [
+  ['GASTO','Comida','food','#ffb74d'], ['GASTO','Transporte','bus','#4dd0e1'], ['GASTO','Hogar','house','#d7a98c'],
+  ['GASTO','Servicios','bolt','#ffd54f'], ['GASTO','Salud','health','#f48fb1'], ['GASTO','Ocio','game','#ce93d8'],
+  ['GASTO','Otros','dots','#b0bec5'],
+  ['INGRESO','Sueldo','work','#aed581'], ['INGRESO','Ventas','tag','#4db6ac'], ['INGRESO','Regalos','gift','#ff8a65'],
+  ['INGRESO','Otros','dots','#b0bec5']
+].map(([kind, name, icon, color]) => ({ kind, name, icon, color }));
+const PICK_ICONS = ['cart','paw','car','book','shirt','cup','plane','star','health','gift','food','tag'];
+const PICK_COLORS = ['#ffb74d','#4dd0e1','#f48fb1','#ce93d8','#aed581','#ff8a65'];
+PATHS.cart = '<path d="M3 4h2l2.500 11h11l2-8H6"/><circle cx="9" cy="20" r="1.500"/><circle cx="17" cy="20" r="1.500"/>';
+const category = (kind, name) => categories.find(c => c.kind === kind && c.name === name);
+
+const now = new Date();
+const monthStart = ago => new Date(now.getFullYear(), now.getMonth() - ago, 1);
+const at = (ago, day) => new Date(now.getFullYear(), now.getMonth() - ago, Math.min(day, ago ? 28 : now.getDate()), 0, 1);
+
+const initial = {
+  ARS:{ 'EF-D':10000000, 'EF-A':0, 'MP-D':8000000, 'MP-A':0 },
+  USD:{ 'EF-D':10000, 'EF-A':20000, 'MP-D':0, 'MP-A':0 }
+};
+let movements = [];
+const add = (type, amount, ago, day, extra) => movements.push({ type, cur:'ARS', amount:amount * 100, date:at(ago, day), ...extra });
+[[5,600,[250,70,20,40,0,30]], [4,600,[250,85,25,42,15,55]], [3,650,[260,90,28,45,0,70]],
+ [2,650,[260,88,30,60,35,40]], [1,700,[270,92,35,48,12,85]], [0,800,[250,95,32,44,18,38]]].forEach(([ago, pay, spent], i) => {
+  add('INGRESO', pay * 1000, ago, 1, { to:'MP-D', cat:'Sueldo' });
+  add('PROPIO', [20,30,25,50,40,100][i] * 1000, ago, 2, { from:'MP-D', to:'MP-A' });
+  add('PROPIO', 150000, ago, 3, { from:'MP-D', to:'EF-D' });
+  ['Hogar','Comida','Transporte','Servicios','Salud','Ocio'].forEach((cat, n) => {
+    if (!spent[n]) return;
+    const from = cat === 'Comida' || cat === 'Transporte' ? 'EF-D' : 'MP-D';
+    const parts = cat === 'Comida' ? [[.3,4],[.25,9],[.25,16],[.2,23]] : [[1,[5,0,10,12,18,21][n]]];
+    parts.forEach(([share, day]) => add('GASTO', Math.round(spent[n] * share * 1000), ago, day, { from, cat }));
+  });
+});
+add('INGRESO', 50, 2, 12, { cur:'USD', to:'EF-D', cat:'Ventas' });
+add('PROPIO', 30, 0, 6, { cur:'USD', from:'EF-D', to:'EF-A' });
+
+let currency = 'ARS', month = 0, tab = 'home', f = null, openDd = null, sheet = null, undoAction = null, snackTimer, pristine = '';
+const last = { GASTO:{ place:'EF', cat:'Comida' }, INGRESO:{ place:'MP', cat:'Sueldo' }, PROPIO:{ from:'EF-D', to:'MP-D' }, method:'Transferencia' };
+
+const money = (cents, cur) => (cents < 0 ? '-' : '') + (cur === 'ARS' ? '$ ' : 'US$ ') +
+  (Math.abs(cents) / 100).toLocaleString('es-AR', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const balance = (cur, key, until) => movements.filter(m => m.cur === cur && (!until || m.date < until)).reduce(
+  (s, m) => s + (m.to === key ? m.amount : 0) - (m.from === key ? m.amount : 0), initial[cur][key]);
+const sum = list => list.reduce((s, m) => s + m.amount, 0);
+const inMonth = (cur, ago) => movements.filter(m => m.cur === cur && m.date >= monthStart(ago) && m.date < monthStart(ago - 1));
+const monthName = (ago, format = 'long') => {
+  const text = monthStart(ago).toLocaleDateString('es-AR', format === 'long' ? { month:'long', year:'numeric' } : { month:'short' });
+  return text[0].toUpperCase() + text.slice(1).replace('.', '');
+};
+const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+
+function dropdown(name, label, options, value, { hideLabel = false, right = false } = {}) {
+  const current = options.find(o => o.value === value);
+  const open = openDd === name;
+  return `<div class="dd">${hideLabel ? '' : `<span class="label">${label}</span>`}
+    <button data-dd="${name}" aria-haspopup="listbox" aria-expanded="${open}" aria-label="${label}: ${current.text}">
+      ${current.icon ? icon(current.icon) : ''}<span>${current.short || current.text}</span>${icon('chevron')}</button>
+    ${open ? `<div class="menu ${right ? 'right' : ''}" role="listbox">${options.map(o =>
+      `<button role="option" data-pick="${name}" data-value="${o.value}" aria-selected="${o.value === value}">${o.icon ? icon(o.icon) : ''}${o.text}</button>`).join('')}</div>` : ''}
+  </div>`;
+}
+const CURRENCIES = [{ value:'ARS', text:'Pesos', short:'$ ARS' }, { value:'USD', text:'Dólares', short:'US$' }];
+const PLACE_OPTIONS = Object.entries(PLACES).map(([value, p]) => ({ value, text:p.name, icon:p.icon }));
+const ACCOUNT_OPTIONS = Object.entries(ACCOUNTS).map(([value, a]) => ({ value, text:a.name, icon:a.icon }));
+
+function donut(items, cur, label) {
+  const total = items.reduce((s, i) => s + i.value, 0);
+  if (!total) return '<p class="muted">Sin datos.</p>';
+  let offset = 25;
+  const arcs = items.map(i => {
+    const share = i.value / total * 100;
+    const arc = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${i.color}" stroke-width="6" stroke-dasharray="${Math.max(share - .6, .1)} ${100 - Math.max(share - .6, .1)}" stroke-dashoffset="${offset}"/>`;
+    offset -= share;
+    return arc;
+  }).join('');
+  const compact = new Intl.NumberFormat('es-AR', { notation:'compact', maximumFractionDigits:1 }).format(total / 100);
+  return `<svg class="donut" viewBox="0 0 42 42" role="img" aria-label="${label}">${arcs}<text x="21" y="22.500">${cur === 'ARS' ? '$' : 'US$'} ${compact}</text></svg>
+    <div class="chart-legend">${items.map(i => `<div class="line">${dot(i.icon, i.color)}<span class="grow">${escapeHtml(i.label)}<br><span class="small muted">${Math.round(i.value / total * 100)}%</span></span><strong class="num">${money(i.value, cur)}</strong></div>`).join('')}</div>`;
+}
+
+function historyColumns(cur) {
+  const data = [5,4,3,2,1,0].map(ago => {
+    const list = inMonth(cur, ago);
+    return { name:monthName(ago, 'short'), in:sum(list.filter(m => m.type === 'INGRESO')), out:sum(list.filter(m => m.type === 'GASTO')) };
+  });
+  const max = Math.max(1, ...data.flatMap(d => [d.in, d.out]));
+  return `<div class="cols" role="img" aria-label="${data.map(d => `${d.name}: ingresos ${money(d.in, cur)}, gastos ${money(d.out, cur)}`).join('. ')}">
+    ${data.map(d => `<div title="${d.name}: ${money(d.in, cur)} / ${money(d.out, cur)}"><i style="height:${d.in / max * 100}%;background:var(--income)"></i><i style="height:${d.out / max * 100}%;background:var(--expense)"></i></div>`).join('')}</div>
+    <div class="axis small muted">${data.map(d => `<span>${d.name}</span>`).join('')}</div>
+    <div class="line small"><span class="income line">${icon('down')}Ingresos</span><span class="expense line">${icon('up')}Gastos</span></div>`;
+}
+
+function savingsLine(cur) {
+  const data = [5,4,3,2,1,0].map(ago => ({ name:monthName(ago, 'short'), value:balance(cur, 'EF-A', monthStart(ago - 1)) + balance(cur, 'MP-A', monthStart(ago - 1)) }));
+  const max = Math.max(1, ...data.map(d => d.value));
+  const points = data.map((d, i) => `${25 + i * 50},${88 - Math.max(0, d.value) / max * 80}`).join(' ');
+  return `<svg class="area" viewBox="0 0 300 96" preserveAspectRatio="none" role="img" aria-label="${data.map(d => `${d.name}: ${money(d.value, cur)}`).join('. ')}">
+      <polygon points="25,96 ${points} 275,96" fill="#82bbff33"/><polyline points="${points}" fill="none" stroke="var(--saving)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+    <div class="axis small muted" style="gap:0">${data.map(d => `<span>${d.name}</span>`).join('')}</div>
+    <div class="line"><span class="grow muted">${data[0].name} → ${data[5].name}</span><strong class="num saving">${data[5].value >= data[0].value ? '+' : ''}${money(data[5].value - data[0].value, cur)}</strong></div>`;
+}
+
+function dailyBars(cur, ago) {
+  const days = ago ? new Date(now.getFullYear(), now.getMonth() - ago + 1, 0).getDate() : now.getDate();
+  const list = inMonth(cur, ago).filter(m => m.type === 'GASTO');
+  const values = Array.from({ length:days }, (_, i) => sum(list.filter(m => m.date.getDate() === i + 1)));
+  const max = Math.max(1, ...values), top = values.indexOf(Math.max(...values));
+  return `<div class="daily" role="img" aria-label="Gastos por día">${values.map((v, i) => `<i class="${v ? '' : 'zero'}" title="Día ${i + 1}: ${money(v, cur)}" style="height:${v / max * 100}%"></i>`).join('')}</div>
+    <div class="line small muted"><span class="grow">1</span><span>${days}</span></div>
+    <div class="line"><span class="grow muted">Mayor: día ${top + 1}</span><strong class="num expense">${money(values[top], cur)}</strong></div>`;
+}
+
+const movementRow = m => {
+  const cat = m.cat && category(m.type, m.cat);
+  const title = cat ? cat.name : `${ACCOUNTS[m.from].name} → ${ACCOUNTS[m.to].name}`;
+  const account = cat ? ACCOUNTS[m.from || m.to].name + ' · ' : '';
+  return `<div class="line">${cat ? dot(cat.icon, cat.color) : dot('swap', '#c3c7cf')}
+    <span class="grow">${escapeHtml(title)}<br><span class="small muted">${account}${m.date.toLocaleDateString('es-AR', { day:'numeric', month:'short' })}</span></span>
+    <strong class="num ${TYPES[m.type].cls}">${m.type === 'GASTO' ? '− ' : m.type === 'INGRESO' ? '+ ' : ''}${money(m.amount, m.cur)}</strong></div>`;
+};
+
+function renderHome() {
+  const c = currency, b = key => balance(c, key);
+  const scroll = $('content').scrollTop;
+  $('homeHeader').innerHTML = `<h1>${tab === 'home' ? 'Mi plata' : 'Historial'}</h1>${dropdown('currency', 'Moneda', CURRENCIES, c, { hideLabel:true, right:true })}`;
+  $('nav').innerHTML = `
+    <button data-tab="home" ${tab === 'home' ? 'aria-current="page"' : ''}>${icon('home')}Inicio</button>
+    <button class="plus" id="add" aria-label="Cargar movimiento">${icon('plus')}</button>
+    <button data-tab="history" ${tab === 'history' ? 'aria-current="page"' : ''}>${icon('list')}Historial</button>`;
+
+  if (tab === 'history') {
+    $('content').innerHTML = `<div class="card">${movements.filter(m => m.cur === c).sort((a, z) => z.date - a.date).map(movementRow).join('') || '<p class="muted">Sin movimientos.</p>'}</div>`;
+    $('content').scrollTop = scroll;
+    return;
+  }
+
+  const available = b('EF-D') + b('MP-D'), saved = b('EF-A') + b('MP-A');
+  const list = inMonth(c, month);
+  const incomes = list.filter(m => m.type === 'INGRESO'), expenses = list.filter(m => m.type === 'GASTO');
+  const netSaved = list.reduce((s, m) => s + (m.to?.endsWith('-A') ? m.amount : 0) - (m.from?.endsWith('-A') ? m.amount : 0), 0);
+  const byCat = categories.filter(k => k.kind === 'GASTO')
+    .map(k => ({ label:k.name, icon:k.icon, color:k.color, value:sum(expenses.filter(m => m.cat === k.name)) }))
+    .filter(i => i.value).sort((a, z) => z.value - a.value);
+  const where = Object.entries(ACCOUNTS).map(([key, a]) => ({ label:a.name, icon:a.icon, color:a.color, value:Math.max(0, b(key)) })).filter(i => i.value);
+  const stat = (name, iconName, cls, text, color) => `<div class="line">${dot(iconName, color)}<span class="grow">${name}</span><strong class="num ${cls}">${text}</strong></div>`;
+
+  $('content').innerHTML = `
+    <div class="card">
+      <div class="line muted">${icon('wallet')}<span>Disponible</span></div>
+      <div class="hero num">${money(available, c)}</div>
+      <div class="split">${['EF-D','MP-D'].map(k => `<div class="box" title="${ACCOUNTS[k].name}"><span style="color:${ACCOUNTS[k].color}">${icon(ACCOUNTS[k].icon)}</span>
+        <span><span class="small muted">${k === 'EF-D' ? 'Efectivo' : 'M. Pago'}</span><br><strong class="num">${money(b(k), c)}</strong></span></div>`).join('')}</div>
+    </div>
+    <div class="card">
+      ${stat('Ahorro', 'lock', 'saving', money(saved, c), 'var(--saving)')}
+      <div class="line small muted" style="padding-left:52px">${icon('cash')}<span class="grow num">${money(b('EF-A'), c)}</span>${icon('phone')}<span class="num">${money(b('MP-A'), c)}</span></div>
+      <div class="line totals"><span class="grow">Total</span><strong class="num">${money(available + saved, c)}</strong></div>
+    </div>
+    <div class="card"><h2>${icon('pie')}Dónde está</h2>${donut(where, c, 'Distribución del dinero')}</div>
+    <div class="pair one" style="margin:16px 0 12px">${dropdown('month', 'Mes', [0,1,2,3,4,5].map(a => ({ value:String(a), text:monthName(a), icon:'calendar' })), String(month), { hideLabel:true })}</div>
+    <div class="card">
+      ${stat('Ingresos', 'down', 'income', '+ ' + money(sum(incomes), c), 'var(--income)')}
+      ${stat('Gastos', 'up', 'expense', '− ' + money(sum(expenses), c), 'var(--expense)')}
+      ${stat('Ahorrado', 'lock', 'saving', money(netSaved, c), 'var(--saving)')}
+    </div>
+    <div class="card"><h2>${icon('pie')}Gastos</h2>${donut(byCat, c, 'Gastos por categoría')}</div>
+    <div class="card"><h2>${icon('calendar')}Por día</h2>${expenses.length ? dailyBars(c, month) : '<p class="muted">Sin gastos.</p>'}</div>
+    <div class="card"><h2>${icon('bars')}6 meses</h2>${historyColumns(c)}</div>
+    <div class="card"><h2>${icon('trend')}Ahorro</h2>${savingsLine(c)}</div>`;
+  $('content').scrollTop = scroll;
+}
+
+const localValue = d => new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+
+function newForm(type, previous) {
+  const l = last[type];
+  return { type, amount:previous?.amount || '', cur:previous?.cur || currency, place:l.place || 'EF', pocket:'D', cat:l.cat,
+    method:last.method, from:last.PROPIO.from, to:last.PROPIO.to, date:previous?.date || localValue(new Date()),
+    who:previous?.who || '', note:previous?.note || '', more:previous?.more || false };
+}
+
+function parseAmount(text) {
+  const t = text.trim();
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$/.test(t)) return null;
+  const [whole, dec = ''] = t.replace(/\./g, '').split(',');
+  return Number(whole) * 100 + Number(dec.padEnd(2, '0'));
+}
+
+function renderForm() {
+  const scroll = $('fields').scrollTop;
+  $('formHeader').innerHTML = `<button id="back" aria-label="Volver">${icon('back')}</button><h1>Nuevo</h1>`;
+  let body = `
+    <div class="amount-row">
+      <div class="amount"><input id="amount" aria-label="Monto" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${escapeHtml(f.amount)}"></div>
+      ${dropdown('cur', 'Moneda', CURRENCIES, f.cur, { hideLabel:true, right:true })}
+    </div>
+    <p class="error" id="amountError" aria-live="polite"></p>
+    <div class="types" role="group" aria-label="Tipo">${Object.entries(TYPES).map(([v, t]) =>
+      `<button class="${t.cls}" data-type="${v}" aria-pressed="${f.type === v}">${icon(t.icon)}${t.name}</button>`).join('')}</div>`;
+  if (f.type === 'PROPIO') {
+    body += `<div class="pair one">${dropdown('from', 'Desde', ACCOUNT_OPTIONS, f.from)}</div>
+      <div class="pair one">${dropdown('to', 'Hacia', ACCOUNT_OPTIONS, f.to)}</div>
+      <p class="error" id="sameError" aria-live="polite"></p>`;
+  } else {
+    const dropdowns = [dropdown('place', f.type === 'GASTO' ? 'Pagué con' : 'Entró en', PLACE_OPTIONS, f.place)];
+    if (f.type === 'GASTO') dropdowns.push(dropdown('pocket', 'Sale de',
+      [{ value:'D', text:'Disponible', icon:'wallet' }, { value:'A', text:'Ahorro', icon:'lock' }], f.pocket));
+    if (f.place === 'MP') dropdowns.push(dropdown('method', 'Medio',
+      [{ value:'Transferencia', text:'Transferencia', icon:'bank' }, { value:'QR', text:'QR', icon:'qr' }], f.method));
+    body += `<div class="pair ${dropdowns.length === 1 ? 'one' : ''}">${dropdowns.join('')}</div>
+      <div class="grid" role="group" aria-label="Categoría">${categories.filter(c => c.kind === f.type)
+        .sort((a, z) => (a.name === 'Otros') - (z.name === 'Otros')).map(c =>
+        `<button data-cat="${escapeHtml(c.name)}" aria-pressed="${f.cat === c.name}" style="--c:${c.color}">${dot(c.icon, c.color)}<span>${escapeHtml(c.name)}</span></button>`).join('')}</div>
+      ${f.cat === 'Otros' ? `<button class="outline" id="newCat">${icon('plus')}Nueva categoría</button>` : ''}`;
+  }
+  const inputRow = (iconName, label, html) => `<div class="input-row" title="${label}">${icon(iconName)}${html}</div>`;
+  body += `<details id="more" ${f.more ? 'open' : ''}><summary>${icon('chevron')}Más detalles</summary>
+    ${inputRow('calendar', 'Fecha y hora', `<input class="input" type="datetime-local" id="date" aria-label="Fecha y hora" max="${localValue(new Date())}" value="${f.date}">`)}
+    <p class="error" id="dateError" aria-live="polite"></p>
+    ${f.type === 'PROPIO' ? '' : inputRow('person', 'Contraparte', `<input class="input" id="who" aria-label="Contraparte" placeholder="${f.type === 'GASTO' ? '¿A quién?' : '¿De quién?'}" value="${escapeHtml(f.who)}">`)}
+    ${inputRow('note', 'Nota', `<input class="input" id="note" aria-label="Nota" placeholder="Nota" value="${escapeHtml(f.note)}">`)}
+  </details>`;
+  $('fields').innerHTML = body;
+  $('fields').scrollTop = scroll;
+  $('save').innerHTML = `${icon('check')}Guardar`;
+  $('more').addEventListener('toggle', e => f.more = e.target.open);
+  validate();
+}
+
+function validate() {
+  const cents = parseAmount(f.amount);
+  const amountError = !f.amount ? '' : cents === null ? 'Usá números y coma (2 decimales).' : cents === 0 ? 'Tiene que ser mayor que cero.' : '';
+  const same = f.type === 'PROPIO' && f.from === f.to;
+  const future = !f.date || new Date(f.date) > new Date();
+  $('amountError').textContent = amountError;
+  if ($('sameError')) $('sameError').textContent = same ? 'Elegí un destino distinto.' : '';
+  $('dateError').textContent = future ? 'Elegí una fecha que ya haya pasado.' : '';
+  if (future) $('more').open = true;
+  $('save').disabled = !cents || same || future;
+}
+
+const render = () => f ? renderForm() : renderHome();
+
+function toast(text, undo) {
+  undoAction = undo;
+  $('snackText').textContent = text;
+  $('undo').innerHTML = `${icon('undo')}Deshacer`;
+  $('snack').hidden = false;
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(() => $('snack').hidden = true, 10000);
+}
+
+function renderSheet() {
+  if (!sheet) { $('sheet').hidden = true; return; }
+  const name = sheet.name.trim();
+  const norm = s => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+  const repeated = categories.some(c => c.kind === f.type && norm(c.name) === norm(name));
+  $('sheet').hidden = false;
+  $('sheet').innerHTML = `<div class="dialog" role="dialog" aria-modal="true" aria-label="Nueva categoría">
+    <h2>${dot(sheet.icon, sheet.color)}Nueva categoría</h2>
+    <input class="input" style="width:100%" id="catName" aria-label="Nombre" placeholder="Nombre" maxlength="20" autocomplete="off" value="${escapeHtml(sheet.name)}">
+    <p class="error" id="catError">${repeated ? 'Ya existe una con ese nombre.' : ''}</p>
+    <div class="picks" role="group" aria-label="Icono">${PICK_ICONS.map(i => `<button data-icon="${i}" aria-label="Icono ${i}" aria-pressed="${sheet.icon === i}">${icon(i)}</button>`).join('')}</div>
+    <div class="picks" role="group" aria-label="Color">${PICK_COLORS.map((c, i) => `<button data-color="${c}" aria-label="Color ${i + 1}" aria-pressed="${sheet.color === c}"><span class="swatch" style="--c:${c}"></span></button>`).join('')}</div>
+    <div class="actions"><button id="catCancel">Cancelar</button><button class="primary" id="catSave" ${!name || repeated ? 'disabled' : ''}>Crear</button></div>
+  </div>`;
+}
+
+function createCategory() {
+  const created = { kind:f.type, name:sheet.name.trim(), icon:sheet.icon, color:sheet.color };
+  const previous = f.cat;
+  categories.push(created);
+  f.cat = created.name;
+  sheet = null;
+  renderSheet();
+  renderForm();
+  toast(`Categoría "${created.name}" creada`, () => {
+    categories = categories.filter(c => c !== created);
+    movements.forEach(m => { if (m.type === created.kind && m.cat === created.name) m.cat = 'Otros'; });
+    if (f && f.cat === created.name) f.cat = previous;
+  });
+}
+
+const FIELDS = ['amount','who','note','date','type','cur','place','pocket','cat','method','from','to'];
+const dirty = () => FIELDS.some(k => f[k] !== JSON.parse(pristine)[k]);
+
+function ask(title, body, no, yes, onYes) {
+  $('dTitle').textContent = title; $('dBody').textContent = body;
+  $('dNo').textContent = no; $('dYes').textContent = yes;
+  $('overlay').hidden = false;
+  $('dNo').onclick = () => $('overlay').hidden = true;
+  $('dYes').onclick = () => { $('overlay').hidden = true; onYes(); };
+  $('dNo').focus();
+}
+
+function openForm() {
+  openDd = null;
+  f = newForm('GASTO');
+  pristine = JSON.stringify(f);
+  $('snack').hidden = true;
+  $('home').hidden = true; $('form').hidden = false;
+  $('fields').scrollTop = 0;
+  renderForm();
+  $('amount').focus();
+  history.pushState({ form:true }, '');
+}
+
+function closeForm() {
+  $('form').hidden = true; $('home').hidden = false;
+  f = null; openDd = null;
+  renderHome();
+}
+
+const leave = () => { closeForm(); if (history.state?.form) history.back(); };
+
+function tryClose() {
+  if (!$('overlay').hidden) { $('overlay').hidden = true; return; }
+  if (sheet) { sheet = null; renderSheet(); return; }
+  if (openDd) { openDd = null; render(); return; }
+  if (dirty()) ask('¿Descartar?', 'Todavía no lo guardaste.', 'Seguir', 'Descartar', leave);
+  else leave();
+}
+
+function commit() {
+  const m = { type:f.type, cur:f.cur, amount:parseAmount(f.amount), date:new Date(f.date), who:f.who, note:f.note };
+  if (f.type === 'PROPIO') { m.from = f.from; m.to = f.to; last.PROPIO = { from:f.from, to:f.to }; }
+  else {
+    const key = f.place + '-' + (f.type === 'GASTO' ? f.pocket : 'D');
+    f.type === 'GASTO' ? m.from = key : m.to = key;
+    m.cat = f.cat;
+    last[f.type] = { place:f.place, cat:f.cat };
+    if (f.place === 'MP') last.method = f.method;
+  }
+  movements.push(m);
+  currency = m.cur;
+  month = 0;
+  leave();
+  toast(`${TYPES[m.type].name}: ${money(m.amount, m.cur)}`, () => movements = movements.filter(x => x !== m));
+}
+
+function save() {
+  const cents = parseAmount(f.amount);
+  const source = f.type === 'PROPIO' ? f.from : f.type === 'GASTO' ? f.place + '-' + f.pocket : null;
+  const warnings = [];
+  if (f.type === 'GASTO' && f.pocket === 'A') warnings.push('Sale de tu ahorro.');
+  if (source && balance(f.cur, source) - cents < 0)
+    warnings.push(`${ACCOUNTS[source].name} queda en ${money(balance(f.cur, source) - cents, f.cur)}.`);
+  if (warnings.length) ask('¿Guardar igual?', warnings.join(' '), 'Cancelar', 'Guardar', commit);
+  else commit();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button');
+  if (openDd && (!t || (!t.dataset.dd && !t.dataset.pick))) {
+    openDd = null;
+    if (!t) { render(); return; }
+  }
+  if (!t) return;
+  const d = t.dataset;
+  if (d.dd) {
+    openDd = openDd === d.dd ? null : d.dd;
+    render();
+    document.querySelector(openDd ? '.menu [aria-selected="true"]' : `[data-dd="${d.dd}"]`)?.focus();
+  } else if (d.pick) {
+    openDd = null;
+    if (d.pick === 'currency') currency = d.value;
+    else if (d.pick === 'month') month = Number(d.value);
+    else f[d.pick] = d.value;
+    render();
+    document.querySelector(`[data-dd="${d.pick}"]`)?.focus({ preventScroll:true });
+  } else if (d.tab) { tab = d.tab; renderHome(); $('content').scrollTop = 0; }
+  else if (t.id === 'add') openForm();
+  else if (t.id === 'back') tryClose();
+  else if (t.id === 'save') save();
+  else if (d.type) { f = newForm(d.type, f); renderForm(); }
+  else if (d.cat) {
+    f.cat = d.cat;
+    renderForm();
+    $('newCat')?.scrollIntoView({ block:'nearest' });
+  }
+  else if (t.id === 'newCat') { sheet = { name:'', icon:'cart', color:PICK_COLORS[0] }; renderSheet(); $('catName').focus(); }
+  else if (d.icon) { sheet.icon = d.icon; renderSheet(); }
+  else if (d.color) { sheet.color = d.color; renderSheet(); }
+  else if (t.id === 'catCancel') { sheet = null; renderSheet(); }
+  else if (t.id === 'catSave') createCategory();
+  else if (t.id === 'undo') { undoAction(); $('snack').hidden = true; render(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.id === 'catName') {
+    sheet.name = e.target.value;
+    renderSheet();
+    $('catName').focus();
+    $('catName').setSelectionRange(sheet.name.length, sheet.name.length);
+  } else if (f && ['amount','date','who','note'].includes(e.target.id)) { f[e.target.id] = e.target.value; validate(); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { if (f) tryClose(); else if (openDd) { openDd = null; render(); } }
+  if (e.key === 'Enter' && e.target.id === 'amount' && !$('save').disabled) save();
+  if (e.key === 'Enter' && e.target.id === 'catName' && !$('catSave').disabled) createCategory();
+});
+window.addEventListener('popstate', () => {
+  if (!f) return;
+  history.pushState({ form:true }, '');
+  tryClose();
+});
+
+renderHome();
+</script>
+</body>
+</html>
