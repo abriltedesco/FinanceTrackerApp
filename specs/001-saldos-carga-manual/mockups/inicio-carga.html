@@ -5,16 +5,17 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Maqueta · FinanceTracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
 <style>
   :root {
-    --bg:#121316; --surface:#1c1e22; --surface2:#282b31; --line:#3a3e46;
-    --text:#ecedef; --muted:#adb2bc; --primary:#bcaaff; --on-primary:#1d123d;
-    --income:#6fd08c; --expense:#ff8f85; --saving:#82bbff;
+    --bg:#0c1220; --surface:#161e30; --surface2:#1f293d; --line:#2e3a52;
+    --text:#eef1f7; --muted:#a3adc2; --primary:#6c9ce6; --on-primary:#0a1530;
+    --income:#5fcf98; --expense:#ff7f80; --saving:#78aefb;
     --t-xl:2.25rem; --t-l:1.25rem; --t-m:1rem; --t-s:.8125rem;
   }
   * { box-sizing:border-box; }
   [hidden] { display:none !important; }
-  body { margin:0; background:#060607; color:var(--text); font:var(--t-m)/1.4 Roboto,system-ui,sans-serif;
+  body { margin:0; background:#05080f; color:var(--text); font:var(--t-m)/1.4 'Plus Jakarta Sans',system-ui,sans-serif;
          display:flex; justify-content:center; align-items:center; min-height:100vh; }
   button, input { font:inherit; color:inherit; }
   button { cursor:pointer; border:0; background:none; min-height:48px; min-width:48px; padding:0; }
@@ -115,7 +116,67 @@
   .snack { position:absolute; left:16px; right:16px; bottom:96px; background:#ecedef; color:#17181b; border-radius:14px;
            padding:4px 8px 4px 16px; display:flex; align-items:center; gap:12px; z-index:4; }
   .snack span { flex:1; }
-  .snack button { color:#4b2fb0; font-weight:700; padding:0 12px; display:flex; align-items:center; gap:4px; }
+  .snack button { color:#1f4f9e; font-weight:700; padding:0 12px; display:flex; align-items:center; gap:4px; }
+
+  h1 { font-size:1.75rem; font-weight:800; }
+  h1 small { display:block; font-size:var(--t-m); font-weight:400; color:var(--muted); }
+  h1 .spark { color:var(--primary); }
+  #form h1 { font-size:var(--t-l); }
+  .card { border:1px solid #ffffff12; background:linear-gradient(160deg,#1a2338,#141b2c); }
+  .card.main { background:linear-gradient(150deg,#22335a,#161f35 70%); }
+  .card-head { display:flex; align-items:center; gap:12px; width:100%; text-align:left; font-weight:600; }
+  .card-head .grow { flex:1; }
+  .hero { font-weight:800; }
+  .box { background:#ffffff0d; border:1px solid #ffffff12; padding:8px; }
+  .box .dot { width:36px; height:36px; }
+  .bar { height:10px; border-radius:5px; background:#ffffff14; overflow:hidden; margin-top:8px; }
+  .bar i { display:block; height:100%; border-radius:5px; background:var(--primary); }
+  .breakdown { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; color:var(--muted); }
+  .breakdown span { display:flex; align-items:center; gap:8px; }
+  .breakdown span + span { border-left:1px solid var(--line); padding-left:12px; }
+  .side { display:flex; align-items:center; gap:16px; margin-top:8px; }
+  .side .donut { width:128px; height:128px; margin:0; flex:none; }
+  .legend { flex:1; display:grid; grid-template-columns:auto 1fr auto; gap:12px 8px; align-items:center; font-size:var(--t-s); }
+  .legend i { width:10px; height:10px; border-radius:50%; background:var(--c); }
+  .month { display:flex; justify-content:flex-end; margin-bottom:8px; }
+
+  .chips { display:flex; gap:8px; margin-bottom:12px; }
+  .chips button { flex:1; display:flex; align-items:center; justify-content:center; gap:6px; border-radius:24px;
+                  border:1px solid var(--line); background:var(--surface); font-size:var(--t-s); }
+  .chips button[aria-pressed="true"] { border-color:var(--primary); background:#6c9ce62e; font-weight:700; }
+  .history { background:var(--surface); border-radius:20px; overflow:hidden; }
+  .history h3 { margin:0; padding:6px 12px; font-size:var(--t-s); font-weight:500; color:var(--muted); background:var(--surface2); }
+  .row { display:flex; align-items:center; gap:12px; width:100%; min-height:64px; padding:8px 12px; text-align:left; }
+  .row + .row { border-top:1px solid var(--line); }
+  .row .grow { flex:1; min-width:0; }
+  .row > svg.i { width:18px; height:18px; color:var(--muted); }
+
+  nav { margin:0 8px 8px; border:1px solid #ffffff12; border-radius:28px; }
+  nav button[aria-current="page"]::after { content:''; width:32px; height:3px; border-radius:2px; background:var(--primary); margin-top:2px; }
+  .plus { border-radius:50%; }
+
+  .amount { display:flex; align-items:center; gap:8px; }
+  .amount > span { font-size:var(--t-xl); font-weight:800; }
+  .types button[aria-pressed="true"] { background:color-mix(in srgb, currentColor 16%, transparent); border-width:1px; }
+  .types button { border:1px solid var(--line); }
+  .types button:not([aria-pressed="true"]) span { color:var(--text); }
+  .section { display:flex; align-items:center; justify-content:space-between; margin:16px 0 4px; font-size:var(--t-s); font-weight:600; }
+  .section button { color:var(--primary); display:flex; align-items:center; gap:4px; }
+  .section + .pair { margin-top:0; }
+  .grid { margin-top:4px; }
+  .grid .dot { background:var(--surface2); }
+  .grid button[aria-pressed="true"] { background:none; }
+  .grid button[aria-pressed="true"] .dot { background:var(--primary); color:var(--on-primary); }
+  .field { flex:1; min-width:0; position:relative; display:flex; align-items:center; gap:12px; min-height:56px; padding:8px 12px;
+           background:var(--surface2); border:1px solid var(--line); border-radius:14px; }
+  .field:focus-within { outline:2px solid var(--primary); }
+  .field > span { flex:1; }
+  .field input[type="datetime-local"] { position:absolute; inset:0; width:100%; opacity:0; cursor:pointer; }
+  .field.text { display:block; font-size:var(--t-s); }
+  .field.text input { display:block; width:100%; background:none; border:0; outline:0; padding:0; }
+  .footer { background:var(--bg); }
+  .scroll { scrollbar-width:none; }
+  .primary:disabled { background:var(--primary); color:var(--on-primary); opacity:.7; }
 </style>
 </head>
 <body>
@@ -182,17 +243,24 @@ const PATHS = {
   shirt:'<path d="M8 3L3 6l2 5 2-1v11h10V10l2 1 2-5-5-3c-1 3-7 3-8 0z"/>',
   cup:'<path d="M5 8h12v7a6 6 0 0 1-12 0zM17 10h2a2.500 2.500 0 0 1 0 5h-2M8 2v3M12 2v3"/>',
   star:'<path d="M12 3l2.700 5.600 6.100.900-4.400 4.300 1 6.100-5.400-2.900-5.400 2.900 1-6.100-4.400-4.300 6.100-.900z"/>',
-  plane:'<path d="M22 3L2 10l8 3 3 8z"/><path d="M10 13l5-5"/>'
+  plane:'<path d="M22 3L2 10l8 3 3 8z"/><path d="M10 13l5-5"/>',
+  right:'<path d="M9 6l6 6-6 6"/>',
+  eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM4 4l16 16"/>',
+  piggy:'<path d="M5 11c0-3 3-5 7-5 2 0 3 .5 4 1l3-2v4l2 2v3h-3l-2 2v3h-3v-2h-2v2H8v-3c-2-1-3-3-3-5zM16 11h.01"/>',
+  all:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/>'
 };
 const icon = name => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${PATHS[name]}</svg>`;
 const dot = (name, color) => `<span class="dot" style="--c:${color}">${icon(name)}</span>`;
 
 const PLACES = { EF:{ name:'Efectivo', icon:'cash' }, MP:{ name:'Mercado Pago', icon:'phone' } };
 const ACCOUNTS = {
-  'EF-D':{ name:'Efectivo', icon:'cash', color:'#d4e157' }, 'MP-D':{ name:'Mercado Pago', icon:'phone', color:'#bcaaff' },
-  'EF-A':{ name:'Ahorro efectivo', icon:'lock', color:'#82bbff' }, 'MP-A':{ name:'Ahorro MP', icon:'lock', color:'#4f83d1' }
+  'EF-D':{ name:'Efectivo', icon:'cash', color:'#4fc3c7' }, 'MP-D':{ name:'Mercado Pago', icon:'phone', color:'#9d8ff5' },
+  'EF-A':{ name:'Ahorro efectivo', icon:'lock', color:'#78aefb' }, 'MP-A':{ name:'Ahorro MP', icon:'lock', color:'#4f83d1' }
 };
-const TYPES = { GASTO:{ name:'Gasto', icon:'up', cls:'expense' }, INGRESO:{ name:'Ingreso', icon:'down', cls:'income' }, PROPIO:{ name:'Mover', icon:'swap', cls:'' } };
+const TYPES = { GASTO:{ name:'Gasto', icon:'down', cls:'expense' }, INGRESO:{ name:'Ingreso', icon:'up', cls:'income' }, PROPIO:{ name:'Mover', icon:'swap', cls:'' } };
+const CHART_COLORS = ['#5b9cf0','#4fc3c7','#8b7cf0','#8fc7ff','#3f6fc4','#b3a8ff','#7fa3b8'];
+const SAVING_GOAL = 25000000;
 
 let categories = [
   ['GASTO','Comida','food','#ffb74d'], ['GASTO','Transporte','bus','#4dd0e1'], ['GASTO','Hogar','house','#d7a98c'],
@@ -231,6 +299,7 @@ const add = (type, amount, ago, day, extra) => movements.push({ type, cur:'ARS',
 add('INGRESO', 50, 2, 12, { cur:'USD', to:'EF-D', cat:'Ventas' });
 add('PROPIO', 30, 0, 6, { cur:'USD', from:'EF-D', to:'EF-A' });
 
+let hideAmounts = false, savingsOpen = true, filter = 'ALL';
 let currency = 'ARS', month = 0, tab = 'home', f = null, openDd = null, sheet = null, undoAction = null, snackTimer, pristine = '';
 const last = { GASTO:{ place:'EF', cat:'Comida' }, INGRESO:{ place:'MP', cat:'Sueldo' }, PROPIO:{ from:'EF-D', to:'MP-D' }, method:'Transferencia' };
 
@@ -284,7 +353,7 @@ function historyColumns(cur) {
   return `<div class="cols" role="img" aria-label="${data.map(d => `${d.name}: ingresos ${money(d.in, cur)}, gastos ${money(d.out, cur)}`).join('. ')}">
     ${data.map(d => `<div title="${d.name}: ${money(d.in, cur)} / ${money(d.out, cur)}"><i style="height:${d.in / max * 100}%;background:var(--income)"></i><i style="height:${d.out / max * 100}%;background:var(--expense)"></i></div>`).join('')}</div>
     <div class="axis small muted">${data.map(d => `<span>${d.name}</span>`).join('')}</div>
-    <div class="line small"><span class="income line">${icon('down')}Ingresos</span><span class="expense line">${icon('up')}Gastos</span></div>`;
+    <div class="line small"><span class="income line">${icon('up')}Ingresos</span><span class="expense line">${icon('down')}Gastos</span></div>`;
 }
 
 function savingsLine(cur) {
@@ -307,26 +376,63 @@ function dailyBars(cur, ago) {
     <div class="line"><span class="grow muted">Mayor: día ${top + 1}</span><strong class="num expense">${money(values[top], cur)}</strong></div>`;
 }
 
+const movementTitle = m => m.cat ? m.cat : `${ACCOUNTS[m.from].name} → ${ACCOUNTS[m.to].name}`;
+const signed = m => (m.type === 'GASTO' ? '− ' : m.type === 'INGRESO' ? '+ ' : '') + money(m.amount, m.cur);
+const sameDay = (a, z) => a.toDateString() === z.toDateString();
+
 const movementRow = m => {
   const cat = m.cat && category(m.type, m.cat);
-  const title = cat ? cat.name : `${ACCOUNTS[m.from].name} → ${ACCOUNTS[m.to].name}`;
-  const account = cat ? ACCOUNTS[m.from || m.to].name + ' · ' : '';
-  return `<div class="line">${cat ? dot(cat.icon, cat.color) : dot('swap', '#c3c7cf')}
-    <span class="grow">${escapeHtml(title)}<br><span class="small muted">${account}${m.date.toLocaleDateString('es-AR', { day:'numeric', month:'short' })}</span></span>
-    <strong class="num ${TYPES[m.type].cls}">${m.type === 'GASTO' ? '− ' : m.type === 'INGRESO' ? '+ ' : ''}${money(m.amount, m.cur)}</strong></div>`;
+  const short = m.date.toLocaleDateString('es-AR', { day:'numeric', month:'short' });
+  const time = sameDay(m.date, new Date()) ? ' · ' + m.date.toLocaleTimeString('es-AR', { hour:'2-digit', minute:'2-digit', hour12:false }) : '';
+  return `<button class="row" data-mov="${movements.indexOf(m)}">${cat ? dot(cat.icon, cat.color) : dot('swap', '#78aefb')}
+    <span class="grow">${escapeHtml(movementTitle(m))}<br><span class="small muted">${cat ? ACCOUNTS[m.from || m.to].name + ' · ' : ''}${short}${time}</span></span>
+    <strong class="num small ${TYPES[m.type].cls || 'saving'}">${signed(m)}</strong>${icon('right')}</button>`;
 };
+
+function renderHistory(cur) {
+  const list = movements.filter(m => m.cur === cur && (filter === 'ALL' || m.type === filter)).sort((a, z) => z.date - a.date);
+  const chip = (value, iconName, cls, text) => `<button data-filter="${value}" aria-pressed="${filter === value}"><span class="${cls}">${icon(iconName)}</span>${text}</button>`;
+  let previous;
+  const rows = list.map(m => {
+    let head = '';
+    if (!previous || !sameDay(previous, m.date)) {
+      const long = m.date.toLocaleDateString('es-AR', { day:'numeric', month:'long', ...(m.date.getFullYear() !== now.getFullYear() && { year:'numeric' }) });
+      head = `<h3>${sameDay(m.date, new Date()) ? 'Hoy — ' + m.date.toLocaleDateString('es-AR', { day:'numeric', month:'short' }) : long}</h3>`;
+    }
+    previous = m.date;
+    return head + movementRow(m);
+  }).join('');
+  return `<div class="chips" role="group" aria-label="Filtrar">${chip('ALL', 'all', '', 'Todos')}${chip('INGRESO', 'up', 'income', 'Ingresos')}${chip('GASTO', 'down', 'expense', 'Gastos')}</div>
+    <div class="history">${rows || '<p class="muted row">Sin movimientos.</p>'}</div>`;
+}
+
+function splitChart(items) {
+  const total = items.reduce((s, i) => s + i.value, 0);
+  if (!total) return '<p class="muted">Sin datos.</p>';
+  let offset = 25;
+  const arcs = items.map(i => {
+    const share = i.value / total * 100;
+    const arc = `<circle cx="21" cy="21" r="15.915" fill="none" stroke="${i.color}" stroke-width="7" stroke-dasharray="${share} ${100 - share}" stroke-dashoffset="${offset}"/>`;
+    offset -= share;
+    return arc;
+  }).join('');
+  const percent = i => Math.round(i.value / total * 100) + '%';
+  return `<div class="side"><svg class="donut" viewBox="0 0 42 42" role="img" aria-label="${items.map(i => `${i.label} ${percent(i)}`).join(', ')}">${arcs}</svg>
+    <div class="legend">${items.map(i => `<i style="--c:${i.color}"></i><span>${i.label}</span><strong>${percent(i)}</strong>`).join('')}</div></div>`;
+}
 
 function renderHome() {
   const c = currency, b = key => balance(c, key);
   const scroll = $('content').scrollTop;
-  $('homeHeader').innerHTML = `<h1>${tab === 'home' ? 'Mi plata' : 'Historial'}</h1>${dropdown('currency', 'Moneda', CURRENCIES, c, { hideLabel:true, right:true })}`;
+  const title = tab === 'home' ? '<small>Bienvenido,</small>Abril <span class="spark" aria-hidden="true">✦</span>' : 'Historial';
+  $('homeHeader').innerHTML = `<h1>${title}</h1>${dropdown('currency', 'Moneda', CURRENCIES, c, { hideLabel:true, right:true })}`;
   $('nav').innerHTML = `
     <button data-tab="home" ${tab === 'home' ? 'aria-current="page"' : ''}>${icon('home')}Inicio</button>
     <button class="plus" id="add" aria-label="Cargar movimiento">${icon('plus')}</button>
     <button data-tab="history" ${tab === 'history' ? 'aria-current="page"' : ''}>${icon('list')}Historial</button>`;
 
   if (tab === 'history') {
-    $('content').innerHTML = `<div class="card">${movements.filter(m => m.cur === c).sort((a, z) => z.date - a.date).map(movementRow).join('') || '<p class="muted">Sin movimientos.</p>'}</div>`;
+    $('content').innerHTML = renderHistory(c);
     $('content').scrollTop = scroll;
     return;
   }
@@ -337,30 +443,36 @@ function renderHome() {
   const netSaved = list.reduce((s, m) => s + (m.to?.endsWith('-A') ? m.amount : 0) - (m.from?.endsWith('-A') ? m.amount : 0), 0);
   const byCat = categories.filter(k => k.kind === 'GASTO')
     .map(k => ({ label:k.name, icon:k.icon, color:k.color, value:sum(expenses.filter(m => m.cat === k.name)) }))
-    .filter(i => i.value).sort((a, z) => z.value - a.value);
-  const where = Object.entries(ACCOUNTS).map(([key, a]) => ({ label:a.name, icon:a.icon, color:a.color, value:Math.max(0, b(key)) })).filter(i => i.value);
+    .filter(i => i.value).sort((a, z) => z.value - a.value)
+    .map((i, n) => ({ ...i, color:CHART_COLORS[n % CHART_COLORS.length] }));
+  const split = [['Gastos', sum(expenses)], ['Ingresos', sum(incomes)], ['Ahorro', Math.max(0, netSaved)]]
+    .map(([label, value], n) => ({ label, value, color:CHART_COLORS[n] }));
+  const show = cents => hideAmounts ? (c === 'ARS' ? '$ ••••' : 'US$ ••••') : money(cents, c);
+  const progress = Math.round(Math.min(100, Math.max(0, netSaved) / SAVING_GOAL * 100));
   const stat = (name, iconName, cls, text, color) => `<div class="line">${dot(iconName, color)}<span class="grow">${name}</span><strong class="num ${cls}">${text}</strong></div>`;
 
   $('content').innerHTML = `
-    <div class="card">
-      <div class="line muted">${icon('wallet')}<span>Disponible</span></div>
-      <div class="hero num">${money(available, c)}</div>
-      <div class="split">${['EF-D','MP-D'].map(k => `<div class="box" title="${ACCOUNTS[k].name}"><span style="color:${ACCOUNTS[k].color}">${icon(ACCOUNTS[k].icon)}</span>
-        <span><span class="small muted">${k === 'EF-D' ? 'Efectivo' : 'M. Pago'}</span><br><strong class="num">${money(b(k), c)}</strong></span></div>`).join('')}</div>
+    <div class="card main">
+      <div class="line muted"><span class="grow">Disponible</span><button id="eye" aria-pressed="${hideAmounts}" aria-label="${hideAmounts ? 'Mostrar' : 'Ocultar'} saldos">${icon(hideAmounts ? 'eyeOff' : 'eye')}</button></div>
+      <div class="hero num">${show(available)}</div>
+      <div class="split">${['EF-D','MP-D'].map(k => `<div class="box" title="${ACCOUNTS[k].name}">${dot(ACCOUNTS[k].icon, ACCOUNTS[k].color)}
+        <span><span class="small muted">${k === 'EF-D' ? 'Efectivo' : 'M. Pago'}</span><br><strong class="num small">${show(b(k))}</strong></span></div>`).join('')}</div>
     </div>
     <div class="card">
-      ${stat('Ahorro', 'lock', 'saving', money(saved, c), 'var(--saving)')}
-      <div class="line small muted" style="padding-left:52px">${icon('cash')}<span class="grow num">${money(b('EF-A'), c)}</span>${icon('phone')}<span class="num">${money(b('MP-A'), c)}</span></div>
-      <div class="line totals"><span class="grow">Total</span><strong class="num">${money(available + saved, c)}</strong></div>
+      <button class="card-head" id="savings" aria-expanded="${savingsOpen}">${dot('piggy', '#78aefb')}<span class="grow">Ahorro</span><strong class="num saving">${show(saved)}</strong>${icon(savingsOpen ? 'chevron' : 'right')}</button>
+      ${c === 'ARS' ? `<div class="bar" role="progressbar" aria-label="Meta de ahorro del mes" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${progress}"><i style="width:${progress}%"></i></div>
+      <div class="small muted">${progress}% de la meta del mes</div>` : ''}
+      ${savingsOpen ? `<div class="breakdown small"><span class="num" title="Ahorro en efectivo">${icon('cash')}${show(b('EF-A'))}</span><span class="num" title="Ahorro en Mercado Pago">${icon('phone')}${show(b('MP-A'))}</span></div>` : ''}
+      <div class="line totals"><strong class="grow">Total</strong><strong class="num">${show(available + saved)}</strong></div>
     </div>
-    <div class="card"><h2>${icon('pie')}Dónde está</h2>${donut(where, c, 'Distribución del dinero')}</div>
-    <div class="pair one" style="margin:16px 0 12px">${dropdown('month', 'Mes', [0,1,2,3,4,5].map(a => ({ value:String(a), text:monthName(a), icon:'calendar' })), String(month), { hideLabel:true })}</div>
+    <div class="month">${dropdown('month', 'Mes', [0,1,2,3,4,5].map(a => ({ value:String(a), text:monthName(a), icon:'calendar' })), String(month), { hideLabel:true, right:true })}</div>
+    <div class="card"><button class="card-head" data-tab="history">${icon('pie')}<span class="grow">Dónde está tu dinero</span>${icon('right')}</button>${splitChart(split)}</div>
+    <div class="card"><h2>${icon('pie')}Gastos</h2>${donut(byCat, c, 'Gastos por categoría')}</div>
     <div class="card">
-      ${stat('Ingresos', 'down', 'income', '+ ' + money(sum(incomes), c), 'var(--income)')}
-      ${stat('Gastos', 'up', 'expense', '− ' + money(sum(expenses), c), 'var(--expense)')}
+      ${stat('Ingresos', 'up', 'income', '+ ' + money(sum(incomes), c), 'var(--income)')}
+      ${stat('Gastos', 'down', 'expense', '− ' + money(sum(expenses), c), 'var(--expense)')}
       ${stat('Ahorrado', 'lock', 'saving', money(netSaved, c), 'var(--saving)')}
     </div>
-    <div class="card"><h2>${icon('pie')}Gastos</h2>${donut(byCat, c, 'Gastos por categoría')}</div>
     <div class="card"><h2>${icon('calendar')}Por día</h2>${expenses.length ? dailyBars(c, month) : '<p class="muted">Sin gastos.</p>'}</div>
     <div class="card"><h2>${icon('bars')}6 meses</h2>${historyColumns(c)}</div>
     <div class="card"><h2>${icon('trend')}Ahorro</h2>${savingsLine(c)}</div>`;
@@ -373,7 +485,12 @@ function newForm(type, previous) {
   const l = last[type];
   return { type, amount:previous?.amount || '', cur:previous?.cur || currency, place:l.place || 'EF', pocket:'D', cat:l.cat,
     method:last.method, from:last.PROPIO.from, to:last.PROPIO.to, date:previous?.date || localValue(new Date()),
-    who:previous?.who || '', note:previous?.note || '', more:previous?.more || false };
+    who:previous?.who || '', note:previous?.note || '', expanded:previous?.expanded || false };
+}
+
+function dateText(value) {
+  if (!value) return 'Elegir fecha';
+  return new Date(value).toLocaleDateString('es-AR', { day:'2-digit', month:'2-digit', year:'numeric' }) + ' • ' + value.slice(11);
 }
 
 function parseAmount(text) {
@@ -385,42 +502,45 @@ function parseAmount(text) {
 
 function renderForm() {
   const scroll = $('fields').scrollTop;
-  $('formHeader').innerHTML = `<button id="back" aria-label="Volver">${icon('back')}</button><h1>Nuevo</h1>`;
+  $('formHeader').innerHTML = `<button id="back" aria-label="Volver">${icon('back')}</button><h1>Nueva transacción</h1>`;
   let body = `
     <div class="amount-row">
-      <div class="amount"><input id="amount" aria-label="Monto" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${escapeHtml(f.amount)}"></div>
+      <div class="amount"><span aria-hidden="true">${f.cur === 'ARS' ? '$' : 'US$'}</span><input id="amount" aria-label="Monto" inputmode="decimal" autocomplete="off" placeholder="0,00" value="${escapeHtml(f.amount)}"></div>
       ${dropdown('cur', 'Moneda', CURRENCIES, f.cur, { hideLabel:true, right:true })}
     </div>
     <p class="error" id="amountError" aria-live="polite"></p>
     <div class="types" role="group" aria-label="Tipo">${Object.entries(TYPES).map(([v, t]) =>
-      `<button class="${t.cls}" data-type="${v}" aria-pressed="${f.type === v}">${icon(t.icon)}${t.name}</button>`).join('')}</div>`;
+      `<button class="${t.cls}" data-type="${v}" aria-pressed="${f.type === v}">${icon(t.icon)}<span>${t.name}</span></button>`).join('')}</div>`;
   if (f.type === 'PROPIO') {
     body += `<div class="pair one">${dropdown('from', 'Desde', ACCOUNT_OPTIONS, f.from)}</div>
       <div class="pair one">${dropdown('to', 'Hacia', ACCOUNT_OPTIONS, f.to)}</div>
       <p class="error" id="sameError" aria-live="polite"></p>`;
   } else {
-    const dropdowns = [dropdown('place', f.type === 'GASTO' ? 'Pagué con' : 'Entró en', PLACE_OPTIONS, f.place)];
-    if (f.type === 'GASTO') dropdowns.push(dropdown('pocket', 'Sale de',
+    const placeLabel = f.type === 'GASTO' ? 'Pagá con' : 'Entró en';
+    const extras = [];
+    if (f.type === 'GASTO') extras.push(dropdown('pocket', 'Sale de',
       [{ value:'D', text:'Disponible', icon:'wallet' }, { value:'A', text:'Ahorro', icon:'lock' }], f.pocket));
-    if (f.place === 'MP') dropdowns.push(dropdown('method', 'Medio',
+    if (f.place === 'MP') extras.push(dropdown('method', 'Medio',
       [{ value:'Transferencia', text:'Transferencia', icon:'bank' }, { value:'QR', text:'QR', icon:'qr' }], f.method));
-    body += `<div class="pair ${dropdowns.length === 1 ? 'one' : ''}">${dropdowns.join('')}</div>
+    body += `<div class="section"><span>${placeLabel}</span>${extras.length ? `<button id="expand" aria-expanded="${f.expanded}">Ver ${f.expanded ? 'menos' : 'más'}${icon('chevron')}</button>` : ''}</div>
+      <div class="pair one">${dropdown('place', placeLabel, PLACE_OPTIONS, f.place, { hideLabel:true })}</div>
+      ${f.expanded && extras.length ? `<div class="pair ${extras.length === 1 ? 'one' : ''}">${extras.join('')}</div>` : ''}
+      <div class="section">Categoría</div>
       <div class="grid" role="group" aria-label="Categoría">${categories.filter(c => c.kind === f.type)
         .sort((a, z) => (a.name === 'Otros') - (z.name === 'Otros')).map(c =>
         `<button data-cat="${escapeHtml(c.name)}" aria-pressed="${f.cat === c.name}" style="--c:${c.color}">${dot(c.icon, c.color)}<span>${escapeHtml(c.name)}</span></button>`).join('')}</div>
       ${f.cat === 'Otros' ? `<button class="outline" id="newCat">${icon('plus')}Nueva categoría</button>` : ''}`;
   }
-  const inputRow = (iconName, label, html) => `<div class="input-row" title="${label}">${icon(iconName)}${html}</div>`;
-  body += `<details id="more" ${f.more ? 'open' : ''}><summary>${icon('chevron')}Más detalles</summary>
-    ${inputRow('calendar', 'Fecha y hora', `<input class="input" type="datetime-local" id="date" aria-label="Fecha y hora" max="${localValue(new Date())}" value="${f.date}">`)}
+  const textRow = (iconName, id, label) => `<div class="input-row">${icon(iconName)}<label class="field text">${label}<input id="${id}" placeholder="Opcional" value="${escapeHtml(f[id])}"></label></div>`;
+  body += `<div class="section">Fecha</div>
+    <label class="field">${icon('calendar')}<span id="dateText">${dateText(f.date)}</span>${icon('chevron')}
+      <input type="datetime-local" id="date" aria-label="Fecha y hora" max="${localValue(new Date())}" value="${f.date}"></label>
     <p class="error" id="dateError" aria-live="polite"></p>
-    ${f.type === 'PROPIO' ? '' : inputRow('person', 'Contraparte', `<input class="input" id="who" aria-label="Contraparte" placeholder="${f.type === 'GASTO' ? '¿A quién?' : '¿De quién?'}" value="${escapeHtml(f.who)}">`)}
-    ${inputRow('note', 'Nota', `<input class="input" id="note" aria-label="Nota" placeholder="Nota" value="${escapeHtml(f.note)}">`)}
-  </details>`;
+    ${f.type === 'PROPIO' ? '' : textRow('person', 'who', f.type === 'GASTO' ? '¿A quién?' : '¿De quién?')}
+    ${textRow('note', 'note', 'Nota')}`;
   $('fields').innerHTML = body;
   $('fields').scrollTop = scroll;
   $('save').innerHTML = `${icon('check')}Guardar`;
-  $('more').addEventListener('toggle', e => f.more = e.target.open);
   validate();
 }
 
@@ -432,7 +552,6 @@ function validate() {
   $('amountError').textContent = amountError;
   if ($('sameError')) $('sameError').textContent = same ? 'Elegí un destino distinto.' : '';
   $('dateError').textContent = future ? 'Elegí una fecha que ya haya pasado.' : '';
-  if (future) $('more').open = true;
   $('save').disabled = !cents || same || future;
 }
 
@@ -484,6 +603,7 @@ const dirty = () => FIELDS.some(k => f[k] !== JSON.parse(pristine)[k]);
 function ask(title, body, no, yes, onYes) {
   $('dTitle').textContent = title; $('dBody').textContent = body;
   $('dNo').textContent = no; $('dYes').textContent = yes;
+  $('dNo').hidden = !no;
   $('overlay').hidden = false;
   $('dNo').onclick = () => $('overlay').hidden = true;
   $('dYes').onclick = () => { $('overlay').hidden = true; onYes(); };
@@ -566,6 +686,14 @@ document.addEventListener('click', e => {
     render();
     document.querySelector(`[data-dd="${d.pick}"]`)?.focus({ preventScroll:true });
   } else if (d.tab) { tab = d.tab; renderHome(); $('content').scrollTop = 0; }
+  else if (d.filter) { filter = d.filter; renderHome(); }
+  else if (d.mov) {
+    const m = movements[d.mov];
+    ask(movementTitle(m), `${signed(m)} · ${m.date.toLocaleDateString('es-AR')}${m.who ? ' · ' + m.who : ''}${m.note ? ' · ' + m.note : ''}`, '', 'Cerrar', () => {});
+  }
+  else if (t.id === 'eye') { hideAmounts = !hideAmounts; renderHome(); }
+  else if (t.id === 'savings') { savingsOpen = !savingsOpen; renderHome(); }
+  else if (t.id === 'expand') { f.expanded = !f.expanded; renderForm(); }
   else if (t.id === 'add') openForm();
   else if (t.id === 'back') tryClose();
   else if (t.id === 'save') save();
@@ -588,8 +716,13 @@ document.addEventListener('input', e => {
     renderSheet();
     $('catName').focus();
     $('catName').setSelectionRange(sheet.name.length, sheet.name.length);
-  } else if (f && ['amount','date','who','note'].includes(e.target.id)) { f[e.target.id] = e.target.value; validate(); }
+  } else if (f && ['amount','date','who','note'].includes(e.target.id)) {
+    f[e.target.id] = e.target.value;
+    if (e.target.id === 'date') $('dateText').textContent = dateText(f.date);
+    validate();
+  }
 });
+document.addEventListener('click', e => { if (e.target.id === 'date') e.target.showPicker?.(); });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (f) tryClose(); else if (openDd) { openDd = null; render(); } }
   if (e.key === 'Enter' && e.target.id === 'amount' && !$('save').disabled) save();

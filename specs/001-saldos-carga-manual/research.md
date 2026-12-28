@@ -77,6 +77,46 @@ compatibilidad del conjunto se confirma con la primera compilación.
 ## 10. Pruebas
 
 - **Decision**: JUnit 4 para `domain`; Robolectric 4.18.1 para base de datos, repositorio e
-  importación. Las pantallas se validan a mano con [quickstart.md](./quickstart.md).
+  importación; `androidx.room:room-testing` 2.8.5 para las migraciones. Las pantallas se validan a
+  mano con [quickstart.md](./quickstart.md).
 - **Rationale**: Se ejecutan en la PC sin teléfono y cubren lo que exige el principio XII.
 - **Alternatives considered**: Pruebas de interfaz instrumentadas (lentas para este tamaño).
+
+## 11. Puntos de miles al escribir
+
+- **Decision**: El estado guarda solo dígitos y una coma; una `VisualTransformation` propia agrega
+  los puntos y corrige la posición del cursor. Es un único componente para todos los montos.
+- **Rationale**: El texto guardado no cambia mientras se escribe, así el cursor no salta.
+- **Alternatives considered**: Reescribir el texto en cada tecla (mueve el cursor).
+- **Riesgo**: Algunos teclados decimales muestran punto y no coma; se comprueba en el teléfono.
+
+## 12. Vencimientos de suscripciones
+
+- **Decision**: Los pendientes no se guardan: se calculan al abrir Inicio como vencimientos desde
+  el alta hasta hoy sin resolución. Solo se guarda lo confirmado u omitido.
+- **Rationale**: No necesita tareas en segundo plano, permisos ni notificaciones, y no puede quedar
+  desincronizado.
+- **Alternatives considered**: WorkManager que genere pendientes (más piezas, sin beneficio porque
+  solo se ven dentro de la app).
+
+## 13. Meta con historial
+
+- **Decision**: Una fila por mes en que la meta cambió; cada mes usa la última anterior o igual.
+- **Rationale**: Los meses anteriores conservan su meta sin copiar datos cada mes.
+- **Alternatives considered**: Una fila por cada mes; una sola meta vigente (cambia el pasado).
+
+## 14. Preferencias de Inicio
+
+- **Decision**: Orden y visibilidad de gráficos y saldos ocultos en `SharedPreferences`; no se
+  exportan. Se reordena con botones subir y bajar.
+- **Rationale**: Son ajustes de pantalla, no datos financieros; no suma dependencias y los botones
+  son accesibles.
+- **Alternatives considered**: DataStore; arrastrar y soltar (librería o más código).
+
+## 15. Tipografía e iconos
+
+- **Decision**: Incluir Plus Jakarta Sans (licencia OFL) en `res/font/` y convertir los iconos de la
+  maqueta en vectores de Android.
+- **Rationale**: Se ve igual que la maqueta sin conexión (FR-023).
+- **Alternatives considered**: Fuentes descargables (requieren red o servicios de Google); Material
+  Icons (otra estética).

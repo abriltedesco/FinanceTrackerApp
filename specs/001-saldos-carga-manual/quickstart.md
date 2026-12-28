@@ -38,6 +38,15 @@ Las pantallas están descritas en [contracts/ui.md](./contracts/ui.md).
 | 11 | Importar de nuevo el mismo archivo | 0 agregados, 0 actualizados |
 | 12 | Repetir 1 a 11 en modo avión | Todo funciona |
 | 13 | Eliminar un movimiento y tocar Deshacer; escribir en un formulario y volver atrás | Vuelve el movimiento; pregunta antes de descartar |
+| 14 | Escribir `1000,5` en un monto | Se ve `1.000,5` |
+| 15 | Crear una suscripción que venza hoy y confirmarla con otro monto | Los saldos cambian solo al confirmar |
+| 16 | Crear otra que venza hoy, omitirla y después tocar "Volver a pendiente" | No se crea ningún gasto y vuelve a Inicio |
+| 17 | Meta de 10 % con $800.000 de "Sueldo" y $100.000 de ahorro neto | Superada por $20.000 |
+| 18 | Ocultar un gráfico, mover otro, ocultar saldos, cerrar y abrir la app | Se respeta la elección |
+| 19 | Comparar cada pantalla con la maqueta, incluidas las que no aparecen en ella | Misma estética |
+
+Los escenarios 10 y 11 deben conservar también suscripciones, pendientes resueltos y meta. El 12
+abarca todos los demás.
 
 Para SC-004 (5.000 movimientos en menos de 2 segundos), importar un archivo de prueba con ese
 volumen, con el formato de [contracts/backup-format.md](./contracts/backup-format.md), y abrir

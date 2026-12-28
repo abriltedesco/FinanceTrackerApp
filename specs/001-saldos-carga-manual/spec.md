@@ -11,9 +11,30 @@ con carga manual. Efectivo, Mercado Pago y Ahorros en pesos y dólares (aclarado
 ahorro puede estar en efectivo o en Mercado Pago, separado de lo disponible); ingresos,
 gastos y movimientos propios; categorías; edición, eliminación y ajustes; pantallas de Inicio e
 Historial; exportar e importar sin duplicar. Fuera de alcance: lectura de notificaciones y
-comprobantes, compra y venta de dólares, bancos, presupuestos y metas de ahorro."
+comprobantes, compra y venta de dólares, bancos, presupuestos y metas de ahorro." Las metas de ahorro
+y las suscripciones se incorporaron después (ver Clarifications).
 
 ## Clarifications
+
+### Session 2026-12-27
+
+- Q: ¿Cómo se registra una suscripción o un gasto fijo cuando llega su fecha de cobro? → A: Aparece
+  como pendiente en Inicio y se confirma con un toque, pudiendo cambiar el monto.
+- Q: ¿Sobre qué monto se calcula la meta de ahorro en porcentaje? → A: Sobre los ingresos del mes
+  con la categoría "Sueldo".
+- Q: ¿Qué se cuenta como ahorrado para la meta? → A: El ahorro neto del mes (lo apartado menos lo
+  sacado o gastado del ahorro), en pesos.
+- Q: Al cambiar la meta, ¿qué pasa con los meses anteriores? → A: La nueva vale desde el mes actual;
+  los anteriores conservan la suya.
+- Q: ¿Con qué frecuencia se repiten las suscripciones y los gastos fijos? → A: Mensual o anual.
+- Q: ¿Qué pasa con los pendientes atrasados al cambiar la frecuencia? → A: Se avisa que se van a
+  descartar y se pide confirmación.
+- Q: ¿Qué pendientes se ven al mirar una moneda? → A: Siempre los de pesos y los de dólares.
+- Q: ¿Se puede recuperar un vencimiento omitido por error? → A: Sí, desde Suscripciones con
+  "Volver a pendiente".
+- Q: ¿Qué oculta el botón de ojo? → A: Todos los montos de Inicio.
+- Q: ¿Qué muestra "Dónde está tu dinero"? → A: Qué parte de los ingresos del mes se gastó, se
+  ahorró y quedó libre.
 
 ### Session 2026-12-25
 
@@ -151,6 +172,10 @@ ninguno se pierde y que los gráficos coinciden con los datos.
    categoría coincide con la suma de esos gastos en la moneda mostrada.
 4. **Given** gastos en el mes anterior, **When** cambio de mes en Inicio, **Then** veo los
    ingresos, gastos, ahorro neto y gráficos de ese mes, y los saldos de hoy sin cambios.
+5. **Given** los gráficos en el orden por defecto, **When** oculto uno, subo otro y vuelvo a abrir
+   la app, **Then** Inicio respeta lo que elegí.
+6. **Given** un campo de monto vacío, **When** escribo "1000,5", **Then** se ve "1.000,5" y se
+   guarda como mil con cincuenta centavos.
 
 ---
 
@@ -172,8 +197,56 @@ archivo otra vez y verificar que nada se duplica.
 3. **Given** un archivo dañado o ajeno a la app, **When** intento importarlo, **Then** veo un
    mensaje de error y mis datos quedan intactos.
 
+---
+
+### User Story 6 - Controlar mis suscripciones y gastos fijos (Priority: P4)
+
+Cargo una vez cada suscripción o gasto fijo y, cuando llega su fecha, lo confirmo desde Inicio.
+
+**Why this priority**: Evita olvidar cobros que se repiten, pero la app ya es útil sin esto.
+
+**Independent Test**: Crear una suscripción que venza hoy y comprobar que los saldos cambian recién
+al confirmarla.
+
+**Acceptance Scenarios**:
+
+1. **Given** una suscripción de $5.000 que vence hoy, **When** abro Inicio, **Then** la veo como
+   pendiente y los saldos y gastos no cambiaron.
+2. **Given** ese pendiente, **When** cambio el monto a $5.500 y confirmo, **Then** se crea un gasto
+   de $5.500, el pendiente desaparece y vuelve a aparecer en el siguiente vencimiento.
+3. **Given** un pendiente que este mes no me cobraron, **When** lo omito, **Then** no se crea ningún
+   gasto.
+4. **Given** un vencimiento omitido por error, **When** toco "Volver a pendiente" en Suscripciones,
+   **Then** vuelve a aparecer en Inicio.
+
+---
+
+### User Story 7 - Cumplir mi meta de ahorro (Priority: P4)
+
+Defino cuánto quiero ahorrar como mínimo por mes y veo si lo cumplí.
+
+**Why this priority**: Ayuda a ahorrar, pero depende de que ya se registren movimientos.
+
+**Independent Test**: Definir una meta, apartar ahorro y comprobar el estado que muestra Inicio.
+
+**Acceptance Scenarios**:
+
+1. **Given** una meta de $100.000, **When** el ahorro neto del mes es $80.000, **Then** Inicio indica
+   que no se cumplió y que faltan $20.000.
+2. **Given** una meta del 10% y $800.000 de ingresos "Sueldo", **When** el ahorro neto es $80.000,
+   **Then** figura cumplida; con $100.000, figura superada por $20.000.
+3. **Given** un mes anterior con meta de $100.000, **When** cambio la meta a $150.000, **Then** ese
+   mes sigue evaluado con $100.000.
+
 ### Edge Cases
 
+- Una suscripción vence un día que el mes no tiene (por ejemplo, el 31): vence el último día.
+- Pasa más de un período sin abrir la app: queda un pendiente por cada vencimiento no confirmado ni
+  omitido.
+- Cambiar la frecuencia con pendientes atrasados: se avisa que se van a descartar y se pide
+  confirmación.
+- Meta en porcentaje en un mes sin ingresos "Sueldo": se muestra que todavía no se puede calcular.
+- Editar o eliminar una suscripción no cambia los gastos ya confirmados.
 - Un gasto, movimiento propio, edición o eliminación deja un saldo negativo: la app avisa y
   permite confirmar.
 - Monto vacío, cero o negativo: no se puede guardar.
@@ -217,7 +290,8 @@ archivo otra vez y verificar que nada se duplica.
 - **FR-007**: Cada movimiento MUST conservar tipo, monto, moneda, fecha y hora, origen (en un
   ingreso, el lugar donde entra), apartado del que sale o al que entra, destino si es un movimiento
   propio, medio (efectivo, transferencia o QR)
-  y forma de carga, asignada automáticamente como "manual". En un ingreso o gasto, el medio
+  y forma de carga, asignada automáticamente como "manual" o, si se confirmó desde un pendiente,
+  "suscripción". En un ingreso o gasto, el medio
   es efectivo si el lugar es Efectivo, y transferencia o QR si es Mercado Pago. En un
   movimiento propio se asigna solo: efectivo si interviene Efectivo y transferencia si no.
 - **FR-008**: Ingresos y gastos MUST tener una categoría y MAY tener una contraparte (a quién le
@@ -246,9 +320,32 @@ archivo otra vez y verificar que nada se duplica.
 - **FR-013**: La app MUST incluir categorías predefinidas de gasto (Comida, Transporte, Hogar,
   Servicios, Salud, Ocio, Otros) y de ingreso (Sueldo, Ventas, Regalos, Otros).
 - **FR-014**: Las personas usuarias MUST poder crear, renombrar y eliminar categorías. Al eliminar
-  una, sus movimientos MUST pasar a "Otros", que no se puede eliminar ni renombrar. Cada categoría
+  una, sus movimientos MUST pasar a "Otros". "Otros" y "Sueldo" (que usa la meta de ahorro) no se
+  pueden eliminar ni renombrar. Cada categoría
   MUST tener un icono y un color propios, elegidos al crearla. Al elegir "Otros" en la carga, la
   app MUST ofrecer crear una categoría nueva sin salir del formulario.
+
+**Suscripciones y gastos fijos**
+
+- **FR-034**: Las personas usuarias MUST poder crear, editar y eliminar suscripciones o gastos fijos
+  mensuales o anuales con nombre, monto, moneda, frecuencia, día de cobro (y mes, si es anual),
+  categoría, lugar y medio. Si al cambiar la frecuencia hay pendientes atrasados, la app MUST avisar
+  que se van a descartar y pedir confirmación.
+- **FR-035**: Desde su día de cobro, cada una MUST aparecer como pendiente en Inicio, sin afectar
+  saldos ni totales hasta confirmarla. Al confirmar se puede cambiar el monto y la fecha; también se
+  puede omitir ese vencimiento. MUST NOT registrarse ningún gasto sin confirmación. Los pendientes de
+  pesos y de dólares MUST verse siempre, sin importar la moneda elegida. Un vencimiento omitido MUST
+  poder volver a pendiente desde Suscripciones.
+
+**Meta de ahorro**
+
+- **FR-036**: Las personas usuarias MUST poder definir, cambiar y quitar una meta mínima de ahorro
+  mensual, como monto fijo o como porcentaje de los ingresos del mes con categoría "Sueldo". Cambiarla
+  o quitarla MUST valer desde el mes actual; los meses anteriores conservan la suya.
+- **FR-037**: Inicio MUST mostrar para el mes elegido la meta, lo ahorrado y si se cumplió, no se
+  cumplió o se superó, indicando cuánto falta o sobra. Lo ahorrado es el ahorro neto del mes en
+  pesos (FR-016); los dólares no cuentan ni se convierten. El avance se muestra con una barra en
+  la tarjeta de Ahorro.
 
 **Pantallas**
 
@@ -259,25 +356,36 @@ archivo otra vez y verificar que nada se duplica.
 - **FR-016**: El ahorro neto del mes MUST calcularse, por moneda, como lo que pasó de disponible a
   ahorro menos lo que pasó de ahorro a disponible y lo gastado directamente del ahorro en el mes.
   Mover ahorro entre lugares, los saldos iniciales y los ajustes no cuentan. Puede ser negativo.
-- **FR-017**: Inicio MUST incluir gráficos de la moneda elegida: dónde está el dinero hoy, gastos
-  del mes por categoría, gastos del mes por día, ingresos frente a gastos de los últimos 6 meses y
-  evolución del ahorro en los últimos 6 meses.
+- **FR-017**: Inicio MUST incluir gráficos de la moneda elegida: "Dónde está tu dinero" (qué parte
+  de los ingresos del mes se gastó, se ahorró y quedó libre; un ahorro negativo cuenta como cero; si
+  gastos más ahorro superan los ingresos, se muestra cuánto se excedió),
+  gastos del mes por categoría, gastos del mes por día, ingresos frente a gastos de los últimos 6
+  meses y evolución del ahorro en los últimos 6 meses. Por defecto van en este orden bajo el
+  ahorro: "Dónde está tu dinero", gastos por categoría, resumen del mes y los demás.
+- **FR-038**: Inicio MUST saludar con "Bienvenido, Abril" y permitir ocultar y mostrar los saldos
+  todos los montos de Inicio (saldos, meta, pendientes y gráficos) con un botón de ojo; la elección
+  MUST conservarse.
+- **FR-032**: Las personas usuarias MUST poder elegir qué gráficos se muestran en Inicio y en qué
+  orden. El resumen del mes se puede reordenar, pero no ocultar; los saldos quedan siempre arriba.
+  La elección MUST conservarse al cerrar la app.
 - **FR-018**: Inicio MUST tener un botón de carga rápida que abra el registro de un movimiento con
   "Gasto" ya elegido; se puede cambiar el tipo. No se permiten fechas ni horas futuras.
-- **FR-019**: Historial MUST listar los movimientos del más reciente al más antiguo y distinguir
-  visualmente ingresos, gastos, movimientos propios y ajustes, sin depender solo del color.
-- **FR-020**: Historial MUST permitir combinar filtros por mes, tipo, lugar, moneda y categoría.
+- **FR-019**: Historial MUST listar los movimientos del más reciente al más antiguo, agrupados por
+  día, y distinguir visualmente ingresos, gastos, movimientos propios, ajustes y gastos confirmados
+  desde una suscripción, sin depender solo del color.
+- **FR-020**: Historial MUST permitir combinar filtros por mes, tipo, lugar, moneda y categoría,
+  con accesos directos arriba para Todos, Ingresos y Gastos.
   El filtro por lugar MUST ofrecer Efectivo, Mercado Pago y Ahorro (cualquier movimiento que
   afecte un ahorro), e incluir movimientos propios donde coincida el origen o el destino.
 
 **Datos**
 
 - **FR-021**: Las personas usuarias MUST poder exportar a un archivo todos sus datos: saldos
-  iniciales, movimientos y categorías.
+  iniciales, movimientos, categorías, suscripciones y metas de ahorro.
 - **FR-022**: La importación MUST combinar el archivo con los datos existentes sin duplicar
   registros, informar el resultado y no modificar nada si el archivo es inválido. Si la app no tiene
-  movimientos, las categorías predefinidas que no estén en el archivo MUST quitarse, para que las
-  categorías queden como al exportar.
+  movimientos, las categorías predefinidas que no estén en el archivo MUST quitarse, salvo que las use
+  una suscripción, para que las categorías queden como al exportar.
 
 **Errores y usabilidad**
 
@@ -285,7 +393,8 @@ archivo otra vez y verificar que nada se duplica.
   guardar, también con el gesto de atrás del teléfono. Si hay cambios sin guardar, la app MUST
   preguntar antes de descartarlos.
 - **FR-026**: Después de guardar, editar o eliminar un movimiento, corregir un saldo, cambiar
-  saldos iniciales o categorías, o importar, la app MUST confirmar lo hecho y ofrecer "Deshacer"
+  saldos iniciales, categorías, suscripciones o la meta, omitir un
+  pendiente o volver a activarlo, o importar, la app MUST confirmar lo hecho y ofrecer "Deshacer"
   durante 10 segundos, que deja los datos como estaban. Los saldos del primer uso se corrigen desde
   "Saldos iniciales".
 - **FR-027**: La interfaz MUST cumplir las heurísticas de usabilidad de Nielsen: mostrar el
@@ -296,8 +405,8 @@ archivo otra vez y verificar que nada se duplica.
 **Diseño de la interfaz**
 
 - **FR-028**: La interfaz MUST aplicar las leyes de UX de forma comprobable:
-  - Hick: una sola acción principal por pantalla; lo opcional de la carga (fecha y hora,
-    contraparte y nota) queda plegado en "Más detalles".
+  - Hick: una sola acción principal por pantalla; en la carga, apartado y medio quedan plegados en
+    "Ver más"; fecha y hora, contraparte y nota se ven debajo de la categoría como opcionales.
   - Fitts: botones y zonas táctiles de 48×48 dp como mínimo; la acción principal es grande y está
     abajo, al alcance del pulgar.
   - Tesler: la app resuelve la complejidad que pueda (valores sugeridos, medio automático, cálculos).
@@ -306,11 +415,14 @@ archivo otra vez y verificar que nada se duplica.
   - Von Restorff: la cifra disponible es lo que más se destaca en Inicio.
   - Doherty: cada toque muestra una respuesta en menos de 0,4 segundos.
 - **FR-029**: La app MUST verse siempre en modo oscuro, con grises oscuros, un color principal y
-  color con significado: verde para ingresos, rojo para gastos, azul para ahorro y neutro para
-  movimientos propios. El texto MUST tener un contraste mínimo de 4,5:1 (3:1 en texto grande e
+  color con significado: verde para ingresos, rojo para gastos, azul para ahorro y azul claro con
+  icono de intercambio para movimientos propios. El texto MUST tener un contraste mínimo de 4,5:1 (3:1 en texto grande e
   íconos) y el color MUST NOT ser la única forma de transmitir algo. Los símbolos MUST ser iconos
   dibujados (no emojis) y reemplazar texto cuando se entiendan solos; si no, llevan una palabra
   corta. Las opciones de moneda, mes, lugar, apartado y medio MUST elegirse en listas desplegables.
+  La estética MUST seguir siempre la [maqueta](./mockups/inicio-carga.html), también en lo que no
+  aparece en ella. Los gráficos usan azules y violetas; verde y rojo solo distinguen ingresos de
+  gastos.
 - **FR-030**: El diseño MUST mantener jerarquía, equilibrio, alineación y armonía: espaciado en
   múltiplos de 4 dp, no más de cuatro tamaños de letra por pantalla y el mismo estilo para los
   mismos elementos. La información MUST estar a no más de dos toques de la barra principal, y la
@@ -324,6 +436,9 @@ archivo otra vez y verificar que nada se duplica.
   el teléfono.
 - **FR-024**: La interfaz MUST estar en español y mostrar los montos con formato argentino,
   identificando siempre la moneda.
+- **FR-033**: Todo campo de monto MUST poner los puntos de miles mientras se escribe (1000 se ve
+  como 1.000). La coma MUST separar los centavos, con hasta dos decimales, y los puntos no se
+  escriben a mano.
 
 ### Key Entities
 
@@ -333,6 +448,9 @@ archivo otra vez y verificar que nada se duplica.
 - **Movimiento**: ingreso, gasto o movimiento propio, con los datos de FR-007 y FR-008. Puede
   estar marcado como ajuste.
 - **Categoría**: nombre, tipo (ingreso o gasto), icono y color; agrupa movimientos.
+- **Suscripción**: gasto fijo mensual o anual con los datos de FR-034; cada vencimiento queda
+  pendiente, confirmado u omitido.
+- **Meta de ahorro**: monto fijo o porcentaje, con el mes desde el que vale.
 
 ## Success Criteria *(mandatory)*
 
@@ -356,13 +474,13 @@ archivo otra vez y verificar que nada se duplica.
 
 ## Assumptions
 
-- Hay una sola persona usuaria; no hay cuentas ni inicio de sesión.
+- Hay una sola persona usuaria; no hay cuentas ni inicio de sesión. El nombre del saludo es fijo.
 - La separación entre disponible y ahorro es propia de la app; no hace falta que la plata esté
   separada físicamente ni en Mercado Pago.
 - Los meses son calendario, según la hora del teléfono.
 - La persona usuaria cuida el archivo exportado; no lleva contraseña.
 - Quedan fuera de alcance: lectura de notificaciones y comprobantes, compra y venta de dólares,
-  bancos, presupuestos y metas de ahorro.
+  bancos y presupuestos.
 - Esta primera versión es un MVP básico y funcional, que se mejorará después.
 - Es una app Android; las tecnologías con las que se construye están en [plan.md](./plan.md).
 - A futuro, fuera de la primera versión: bloqueo de la app con huella o PIN, compra y venta de
