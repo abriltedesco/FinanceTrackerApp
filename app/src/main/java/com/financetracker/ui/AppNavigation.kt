@@ -8,10 +8,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,7 +21,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Snackbar
@@ -31,8 +31,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +43,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -47,7 +52,19 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.financetracker.R
 import com.financetracker.data.FinanceRepository
+import com.financetracker.data.PreferenciasInicio
+import com.financetracker.domain.Currency
+import com.financetracker.domain.Money
+import com.financetracker.domain.MovementType
+import com.financetracker.ui.carga.CargaScreen
+import com.financetracker.ui.carga.CargaViewModel
+import com.financetracker.ui.componentes.Encabezado
+import com.financetracker.ui.inicio.InicioScreen
+import com.financetracker.ui.inicio.InicioViewModel
+import com.financetracker.ui.primeruso.PrimerUsoScreen
+import com.financetracker.ui.primeruso.PrimerUsoViewModel
 import com.financetracker.ui.theme.FinanceColors
+import kotlinx.coroutines.flow.map
 import kotlinx.serialization.Serializable
 
 @Serializable
@@ -60,7 +77,23 @@ data object Historial
 data object Carga
 
 @Composable
-fun AppNavigation(repository: FinanceRepository) {
+fun AppNavigation(repository: FinanceRepository, preferences: PreferenciasInicio) {
+    val firstUseDone by remember(repository) { repository.initialBalances.map { it.isNotEmpty() } }
+        .collectAsStateWithLifecycle(null)
+    when (firstUseDone) {
+        // Todavía leyendo: sin esto el primer uso aparecería un instante en cada apertura.
+        null -> Surface(Modifier.fillMaxSize()) {}
+        false -> PrimerUsoScreen(viewModel { PrimerUsoViewModel(repository) })
+        true -> Secciones(repository, preferences)
+    }
+}
+
+@Composable
+private fun Secciones(repository: FinanceRepository, preferences: PreferenciasInicio) {
+    var currency by rememberSaveable { mutableStateOf(Currency.ARS) }
+    val expenseLabel = stringResource(R.string.gasto)
+    val incomeLabel = stringResource(R.string.ingreso)
+    val savedMessage = stringResource(R.string.aviso_movimiento)
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -101,37 +134,33 @@ fun AppNavigation(repository: FinanceRepository) {
                 }
             },
         ) { padding ->
-            NavHost(navController, startDestination = Inicio, Modifier.fillMaxSize().padding(padding)) {
-                composable<Inicio> { ScreenHeader(R.string.inicio) }
-                composable<Historial> { ScreenHeader(R.string.historial) }
+            NavHost(
+                navController,
+                startDestination = Inicio,
+                Modifier.fillMaxSize().padding(padding).consumeWindowInsets(padding).imePadding(),
+            ) {
+                composable<Inicio> {
+                    InicioScreen(
+                        viewModel { InicioViewModel(repository, preferences) },
+                        currency,
+                        onCurrencyChange = { currency = it },
+                    )
+                }
+                composable<Historial> { Encabezado(R.string.historial) }
                 composable<Carga> {
-                    ScreenHeader(R.string.nueva_transaccion, onBack = { navController.popBackStack() })
+                    CargaScreen(
+                        viewModel { CargaViewModel(repository) },
+                        onClose = { navController.popBackStack() },
+                        onSaved = {
+                            currency = it.currency
+                            navController.popBackStack<Inicio>(inclusive = false)
+                            val type = if (it.type == MovementType.GASTO) expenseLabel else incomeLabel
+                            avisos.cambio(savedMessage.format(type, Money.format(it.amountMinor, it.currency)))
+                        },
+                    )
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun ScreenHeader(@StringRes title: Int, onBack: (() -> Unit)? = null) {
-    Row(
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        if (onBack != null) {
-            IconButton(onClick = onBack) {
-                Icon(painterResource(R.drawable.ic_back), stringResource(R.string.volver))
-            }
-        }
-        Text(
-            stringResource(title),
-            style = if (onBack == null) {
-                MaterialTheme.typography.headlineMedium
-            } else {
-                MaterialTheme.typography.titleLarge
-            },
-        )
     }
 }
 

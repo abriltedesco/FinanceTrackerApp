@@ -7,4 +7,57 @@
     <string name="nueva_transaccion">Nueva transacción</string>
     <string name="volver">Volver</string>
     <string name="deshacer">Deshacer</string>
+
+    <string name="pesos">Pesos</string>
+    <string name="dolares">Dólares</string>
+    <string name="efectivo">Efectivo</string>
+    <string name="mercado_pago">Mercado Pago</string>
+    <string name="mercado_pago_corto">M. Pago</string>
+    <string name="ahorro_efectivo">Ahorro efectivo</string>
+    <string name="ahorro_mp">Ahorro MP</string>
+    <string name="transferencia">Transferencia</string>
+    <string name="qr">QR</string>
+    <string name="gasto">Gasto</string>
+    <string name="ingreso">Ingreso</string>
+
+    <string name="primer_uso_titulo">¿Cuánta plata tenés?</string>
+    <string name="primer_uso_ayuda">Si dejás un monto vacío, queda en cero.</string>
+    <string name="empezar">Empezar</string>
+
+    <string name="bienvenido">Bienvenido,</string>
+    <string name="nombre">Abril</string>
+    <string name="disponible">Disponible</string>
+    <string name="ahorro">Ahorro</string>
+    <string name="total">Total</string>
+    <string name="ingresos">Ingresos</string>
+    <string name="gastos">Gastos</string>
+    <string name="ocultar_saldos">Ocultar saldos</string>
+    <string name="mostrar_saldos">Mostrar saldos</string>
+    <string name="ver_detalle">Ver detalle del ahorro</string>
+    <string name="ocultar_detalle">Ocultar detalle del ahorro</string>
+
+    <string name="paga_con">Pagá con</string>
+    <string name="entro_en">Entró en</string>
+    <string name="ver_mas">Ver más</string>
+    <string name="ver_menos">Ver menos</string>
+    <string name="medio">Medio</string>
+    <string name="categoria">Categoría</string>
+    <string name="fecha">Fecha</string>
+    <string name="a_quien">¿A quién?</string>
+    <string name="de_quien">¿De quién?</string>
+    <string name="nota">Nota</string>
+    <string name="opcional">Opcional</string>
+    <string name="guardar">Guardar</string>
+    <string name="cancelar">Cancelar</string>
+    <string name="aceptar">Aceptar</string>
+    <string name="error_formato">Usá números y coma (2 decimales).</string>
+    <string name="error_cero">Tiene que ser mayor que cero.</string>
+    <string name="error_fecha">Elegí una fecha que ya haya pasado.</string>
+    <string name="descartar_titulo">¿Descartar?</string>
+    <string name="descartar_texto">Todavía no lo guardaste.</string>
+    <string name="descartar">Descartar</string>
+    <string name="seguir_editando">Seguir editando</string>
+    <string name="guardar_igual">¿Guardar igual?</string>
+    <string name="queda_en">%1$s queda en %2$s.</string>
+    <string name="aviso_movimiento">%1$s: %2$s</string>
 </resources>

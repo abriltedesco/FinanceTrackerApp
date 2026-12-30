@@ -72,16 +72,16 @@ paralelo con las otras `[P]` contiguas.
 **Independent Test**: escenarios 1, 5, 8 y 14 de `quickstart.md`, más un ingreso y un gasto,
 verificando saldos por lugar y por moneda.
 
-- [ ] T026 [P] [US1] Escribir `TEST/domain/MonthSummaryTest.kt`: ingresos y gastos por mes y moneda, límites de mes en la zona horaria del teléfono
-- [ ] T027 [P] [US1] Escribir `TEST/domain/EntryDefaultsTest.kt` con "Valores sugeridos al cargar" de `data-model.md`
-- [ ] T028 [US1] Implementar ingresos y gastos del mes en `MAIN/domain/MonthSummary.kt`
-- [ ] T029 [US1] Implementar `MAIN/domain/EntryDefaults.kt`
-- [ ] T030 [P] [US1] Crear `MAIN/data/PreferenciasInicio.kt` sobre `SharedPreferences` con los saldos ocultos ("Preferencias de Inicio" de `data-model.md`)
-- [ ] T031 [P] [US1] Crear la pantalla de primer uso de `contracts/ui.md` en `MAIN/ui/primeruso/PrimerUsoScreen.kt` y `MAIN/ui/primeruso/PrimerUsoViewModel.kt` (`data-model.md` `Saldo inicial.amountMinor`, `Saldo inicial.updatedAt`; sin el botón Importar, que llega en US5) y mostrarla desde `MAIN/ui/AppNavigation.kt` cuando no hay saldos iniciales
-- [ ] T032 [US1] Crear "Nueva transacción" para ingresos y gastos según "Carga y edición" de `contracts/ui.md` en `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`: valores sugeridos, "Gasto" preseleccionado, medio en "Ver más", categorías sin "Ajuste", fecha, contraparte y nota visibles, Guardar deshabilitado con datos inválidos, sin fechas futuras, errores junto al campo, confirmación al descartar y "Deshacer" (FR-025 a FR-028)
-- [ ] T033 [US1] Agregar en `MAIN/ui/carga/CargaViewModel.kt` el aviso confirmable de saldo negativo (FR-011), usando `MAIN/domain/BalanceCalculator.kt`
-- [ ] T034 [US1] Crear Inicio en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`: saludo "Bienvenido, Abril", lista Pesos / Dólares, tarjeta Disponible con botón de ojo (FR-038), tarjeta Ahorro plegable con total, e ingresos y gastos del mes actual; el ojo oculta todos los montos de Inicio, también los que se agreguen después
-- [ ] T035 [US1] Ejecutar `.\gradlew.bat testDebugUnitTest installDebug` y validar en el teléfono los escenarios de `specs/001-saldos-carga-manual/spec.md` User Story 1 y SC-001
+- [X] T026 [P] [US1] Escribir `TEST/domain/MonthSummaryTest.kt`: ingresos y gastos por mes y moneda, límites de mes en la zona horaria del teléfono
+- [X] T027 [P] [US1] Escribir `TEST/domain/EntryDefaultsTest.kt` con "Valores sugeridos al cargar" de `data-model.md`
+- [X] T028 [US1] Implementar ingresos y gastos del mes en `MAIN/domain/MonthSummary.kt`
+- [X] T029 [US1] Implementar `MAIN/domain/EntryDefaults.kt`
+- [X] T030 [P] [US1] Crear `MAIN/data/PreferenciasInicio.kt` sobre `SharedPreferences` con los saldos ocultos ("Preferencias de Inicio" de `data-model.md`)
+- [X] T031 [P] [US1] Crear la pantalla de primer uso de `contracts/ui.md` en `MAIN/ui/primeruso/PrimerUsoScreen.kt` y `MAIN/ui/primeruso/PrimerUsoViewModel.kt` (`data-model.md` `Saldo inicial.amountMinor`, `Saldo inicial.updatedAt`; sin el botón Importar, que llega en US5) y mostrarla desde `MAIN/ui/AppNavigation.kt` cuando no hay saldos iniciales
+- [X] T032 [US1] Crear "Nueva transacción" para ingresos y gastos según "Carga y edición" de `contracts/ui.md` en `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`: valores sugeridos, "Gasto" preseleccionado, medio en "Ver más", categorías sin "Ajuste", fecha, contraparte y nota visibles, Guardar deshabilitado con datos inválidos, sin fechas futuras, errores junto al campo, confirmación al descartar y "Deshacer" (FR-025 a FR-028)
+- [X] T033 [US1] Agregar en `MAIN/ui/carga/CargaViewModel.kt` el aviso confirmable de saldo negativo (FR-011), usando `MAIN/domain/BalanceCalculator.kt`
+- [X] T034 [US1] Crear Inicio en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`: saludo "Bienvenido, Abril", lista Pesos / Dólares, tarjeta Disponible con botón de ojo (FR-038), tarjeta Ahorro plegable con total, e ingresos y gastos del mes actual; el ojo oculta todos los montos de Inicio, también los que se agreguen después
+- [X] T035 [US1] Ejecutar `.\gradlew.bat testDebugUnitTest installDebug` y validar en el teléfono los escenarios de `specs/001-saldos-carga-manual/spec.md` User Story 1 y SC-001
 
 **Checkpoint**: MVP usable.
 

@@ -16,10 +16,10 @@ class MainActivity : ComponentActivity() {
             statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
             navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
         )
-        val repository = (application as FinanceApp).repository
+        val app = application as FinanceApp
         setContent {
             FinanceTheme {
-                AppNavigation(repository)
+                AppNavigation(app.repository, app.preferenciasInicio)
             }
         }
     }

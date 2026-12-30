@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TextFieldValue
@@ -44,10 +45,12 @@ fun CampoMonto(
     onValueChange: (String) -> Unit,
     currency: Currency,
     modifier: Modifier = Modifier,
+    textStyle: TextStyle = MaterialTheme.typography.displaySmall,
 ) {
     var state by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
     val field = if (state.text == value) state else TextFieldValue(value, TextRange(value.length))
-    val style = MaterialTheme.typography.displaySmall.copy(color = MaterialTheme.colorScheme.onSurface)
+    val style = textStyle.copy(color = MaterialTheme.colorScheme.onSurface)
+    val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant
 
     BasicTextField(
         value = field,
@@ -70,7 +73,10 @@ fun CampoMonto(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(Money.symbol(currency), style = style)
-                    Box(Modifier.weight(1f)) { input() }
+                    Box(Modifier.weight(1f)) {
+                        if (value.isEmpty()) Text("0", style = style.copy(color = placeholderColor))
+                        input()
+                    }
                 }
                 Box(
                     Modifier
