@@ -19,6 +19,13 @@
     <string name="qr">QR</string>
     <string name="gasto">Gasto</string>
     <string name="ingreso">Ingreso</string>
+    <string name="mover">Mover</string>
+    <string name="desde">Desde</string>
+    <string name="hacia">Hacia</string>
+    <string name="sale_de">Sale de</string>
+    <string name="sale_de_ahorro">Sale de tu ahorro.</string>
+    <string name="ahorrado">Ahorrado</string>
+    <string name="error_mismo_destino">Elegí un destino distinto.</string>
 
     <string name="primer_uso_titulo">¿Cuánta plata tenés?</string>
     <string name="primer_uso_ayuda">Si dejás un monto vacío, queda en cero.</string>

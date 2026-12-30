@@ -96,11 +96,11 @@ propios y el ahorro neto es correcto.
 
 **Depende de**: US1 (formulario e Inicio).
 
-- [ ] T036 [US2] Agregar a `TEST/domain/MonthSummaryTest.kt` y `TEST/domain/BalanceCalculatorTest.kt` los escenarios 1, 2, 4, 5 y 6 de User Story 2 de `spec.md`
-- [ ] T037 [US2] Implementar el ahorro neto del mes (FR-016, sin ajustes) en `MAIN/domain/MonthSummary.kt`
-- [ ] T038 [US2] Agregar el tipo movimiento propio ("Mover") en `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`: origen y destino con lugar y apartado, distintos entre sí, sin categoría ni contraparte y con medio automático
-- [ ] T039 [US2] Agregar en "Ver más" del gasto, en `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`, la elección de apartado (por defecto disponible) con confirmación al usar ahorro
-- [ ] T040 [US2] Mostrar el detalle del ahorro por lugar y el ahorro neto del mes en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`, y validar los escenarios de User Story 2 en el teléfono
+- [X] T036 [US2] Agregar a `TEST/domain/MonthSummaryTest.kt` y `TEST/domain/BalanceCalculatorTest.kt` los escenarios 1, 2, 4, 5 y 6 de User Story 2 de `spec.md`
+- [X] T037 [US2] Implementar el ahorro neto del mes (FR-016, sin ajustes) en `MAIN/domain/MonthSummary.kt`
+- [X] T038 [US2] Agregar el tipo movimiento propio ("Mover") en `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`: origen y destino con lugar y apartado, distintos entre sí, sin categoría ni contraparte y con medio automático
+- [X] T039 [US2] Agregar en "Ver más" del gasto, en `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`, la elección de apartado (por defecto disponible) con confirmación al usar ahorro
+- [X] T040 [US2] Mostrar el detalle del ahorro por lugar y el ahorro neto del mes en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`, y validar los escenarios de User Story 2 en el teléfono
 
 **Checkpoint**: US1 y US2 funcionan.
 

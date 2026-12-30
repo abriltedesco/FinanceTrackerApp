@@ -106,15 +106,10 @@ fun InicioScreen(viewModel: InicioViewModel, currency: Currency, onCurrencyChang
             grandTotal = amount(balances.total(currency)),
         )
 
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Estadistica(
-                R.drawable.ic_up, R.string.ingresos, FinanceColors.income,
-                "+ ${amount(summary.incomes)}", Modifier.weight(1f),
-            )
-            Estadistica(
-                R.drawable.ic_down, R.string.gastos, FinanceColors.expense,
-                "− ${amount(summary.expenses)}", Modifier.weight(1f),
-            )
+        Tarjeta {
+            Estadistica(R.drawable.ic_up, R.string.ingresos, FinanceColors.income, "+ ${amount(summary.incomes)}")
+            Estadistica(R.drawable.ic_down, R.string.gastos, FinanceColors.expense, "− ${amount(summary.expenses)}")
+            Estadistica(R.drawable.ic_lock, R.string.ahorrado, FinanceColors.saving, amount(summary.netSavings))
         }
     }
 }
@@ -197,28 +192,19 @@ private fun Fila(label: String, amount: String) {
 }
 
 @Composable
-private fun Estadistica(
-    @DrawableRes icon: Int,
-    @StringRes label: Int,
-    color: Color,
-    amount: String,
-    modifier: Modifier = Modifier,
-) {
-    Tarjeta(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Box(
-                Modifier.size(32.dp).background(color.copy(alpha = 0.18f), CircleShape),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(painterResource(icon), contentDescription = null, tint = color)
-            }
-            Text(stringResource(label), style = MaterialTheme.typography.bodySmall)
+private fun Estadistica(@DrawableRes icon: Int, @StringRes label: Int, color: Color, amount: String) {
+    Row(
+        modifier = Modifier.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Box(
+            Modifier.size(32.dp).background(color.copy(alpha = 0.18f), CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(icon), contentDescription = null, tint = color)
         }
-        Text(
-            amount,
-            modifier = Modifier.padding(top = 8.dp),
-            style = MaterialTheme.typography.titleMedium,
-            color = color,
-        )
+        Text(stringResource(label), Modifier.weight(1f))
+        Text(amount, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }

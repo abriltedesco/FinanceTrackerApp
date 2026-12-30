@@ -44,6 +44,29 @@ class BalanceCalculatorTest {
     }
 
     @Test
+    fun `mover ahorro de lugar no cambia el ahorro total`() {
+        val balances = BalanceCalculator.calculate(
+            listOf(InitialBalance(MERCADO_PAGO, AHORRO, ARS, 100_000_00)),
+            listOf(transfer(100_000_00, MERCADO_PAGO, AHORRO, EFECTIVO, AHORRO)),
+        )
+
+        assertEquals(0, balances.of(MERCADO_PAGO, AHORRO, ARS))
+        assertEquals(100_000_00, balances.of(EFECTIVO, AHORRO, ARS))
+        assertEquals(100_000_00, balances.savings(ARS))
+    }
+
+    @Test
+    fun `un gasto desde el ahorro no toca el disponible`() {
+        val balances = BalanceCalculator.calculate(
+            initial + InitialBalance(MERCADO_PAGO, AHORRO, ARS, 100_000_00),
+            listOf(expense(20_000_00, MERCADO_PAGO, AHORRO)),
+        )
+
+        assertEquals(80_000_00, balances.savings(ARS))
+        assertEquals(300_000_00, balances.available(ARS))
+    }
+
+    @Test
     fun `las monedas no se mezclan`() {
         val balances = BalanceCalculator.calculate(initial, listOf(expense(30_00, currency = USD)))
 

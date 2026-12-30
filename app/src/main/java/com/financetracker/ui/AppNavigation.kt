@@ -93,6 +93,7 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
     var currency by rememberSaveable { mutableStateOf(Currency.ARS) }
     val expenseLabel = stringResource(R.string.gasto)
     val incomeLabel = stringResource(R.string.ingreso)
+    val transferLabel = stringResource(R.string.mover)
     val savedMessage = stringResource(R.string.aviso_movimiento)
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
@@ -154,7 +155,11 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         onSaved = {
                             currency = it.currency
                             navController.popBackStack<Inicio>(inclusive = false)
-                            val type = if (it.type == MovementType.GASTO) expenseLabel else incomeLabel
+                            val type = when (it.type) {
+                                MovementType.GASTO -> expenseLabel
+                                MovementType.INGRESO -> incomeLabel
+                                MovementType.PROPIO -> transferLabel
+                            }
                             avisos.cambio(savedMessage.format(type, Money.format(it.amountMinor, it.currency)))
                         },
                     )

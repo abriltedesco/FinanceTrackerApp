@@ -51,6 +51,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.financetracker.R
+import com.financetracker.domain.Account
 import com.financetracker.domain.Category
 import com.financetracker.domain.Currency
 import com.financetracker.domain.Method
@@ -58,6 +59,7 @@ import com.financetracker.domain.Money
 import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementType
 import com.financetracker.domain.Place
+import com.financetracker.domain.Pocket
 import com.financetracker.ui.componentes.CampoMonto
 import com.financetracker.ui.componentes.DialogoConfirmar
 import com.financetracker.ui.componentes.DialogoDescartar
@@ -92,14 +94,18 @@ fun CargaScreen(viewModel: CargaViewModel, onClose: () -> Unit, onSaved: (Moveme
     if (discarding) {
         DialogoDescartar(onDiscard = onClose, onKeep = { discarding = false })
     }
-    viewModel.warning?.let {
-        DialogoConfirmar(
-            title = stringResource(R.string.guardar_igual),
-            text = stringResource(
+    viewModel.warning?.let { warning ->
+        val savings = if (warning.fromSavings) stringResource(R.string.sale_de_ahorro) else null
+        val negative = warning.negative?.let {
+            stringResource(
                 R.string.queda_en,
                 nombreCuenta(it.account),
                 Money.format(it.balance, it.account.currency),
-            ),
+            )
+        }
+        DialogoConfirmar(
+            title = stringResource(R.string.guardar_igual),
+            text = listOfNotNull(savings, negative).joinToString(" "),
             confirm = stringResource(R.string.guardar),
             cancel = stringResource(R.string.cancelar),
             onConfirm = { viewModel.save(confirmed = true) },
@@ -158,44 +164,70 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
                 { viewModel.selectType(MovementType.GASTO) }, Modifier.weight(1f),
             )
             BotonTipo(
-                R.drawable.ic_up, R.string.ingreso, FinanceColors.income, !expense,
+                R.drawable.ic_up, R.string.ingreso, FinanceColors.income, form.type == MovementType.INGRESO,
                 { viewModel.selectType(MovementType.INGRESO) }, Modifier.weight(1f),
             )
+            BotonTipo(
+                R.drawable.ic_swap, R.string.mover, FinanceColors.saving, form.type == MovementType.PROPIO,
+                { viewModel.selectType(MovementType.PROPIO) }, Modifier.weight(1f),
+            )
         }
 
-        Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-            Titulo(if (expense) R.string.paga_con else R.string.entro_en, Modifier.weight(1f))
-            // En efectivo el medio es automático: no hay nada más para elegir.
-            if (form.place == Place.MERCADO_PAGO) {
-                TextButton(onClick = { expanded = !expanded }) {
-                    Text(stringResource(if (expanded) R.string.ver_menos else R.string.ver_mas))
+        if (form.type == MovementType.PROPIO) {
+            Titulo(R.string.desde, Modifier.padding(top = 8.dp))
+            ListaDeCuentas(form.from, form.currency) { viewModel.update { copy(from = it) } }
+            Titulo(R.string.hacia)
+            ListaDeCuentas(form.to, form.currency) { viewModel.update { copy(to = it) } }
+            if (form.sameOriginAndDestination) MensajeError(R.string.error_mismo_destino)
+        } else {
+            // En un ingreso en efectivo no hay nada más para elegir: el medio es automático.
+            val extras = expense || form.place == Place.MERCADO_PAGO
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                Titulo(if (expense) R.string.paga_con else R.string.entro_en, Modifier.weight(1f))
+                if (extras) {
+                    TextButton(onClick = { expanded = !expanded }) {
+                        Text(stringResource(if (expanded) R.string.ver_menos else R.string.ver_mas))
+                    }
                 }
             }
-        }
-        val places = Place.entries.associateWith { nombreLugar(it) }
-        ListaDesplegable(
-            options = Place.entries,
-            selected = form.place,
-            label = { places.getValue(it) },
-            onSelect = viewModel::selectPlace,
-        )
-        if (expanded && form.place == Place.MERCADO_PAGO) {
-            Titulo(R.string.medio)
-            val methods = mapOf(
-                Method.TRANSFERENCIA to stringResource(R.string.transferencia),
-                Method.QR to stringResource(R.string.qr),
-            )
+            val places = Place.entries.associateWith { nombreLugar(it) }
             ListaDesplegable(
-                options = methods.keys.toList(),
-                selected = form.method,
-                label = { methods[it].orEmpty() },
-                onSelect = { viewModel.update { copy(method = it) } },
+                options = Place.entries,
+                selected = form.place,
+                label = { places.getValue(it) },
+                onSelect = viewModel::selectPlace,
             )
-        }
+            if (expanded && expense) {
+                Titulo(R.string.sale_de)
+                val pockets = mapOf(
+                    Pocket.DISPONIBLE to stringResource(R.string.disponible),
+                    Pocket.AHORRO to stringResource(R.string.ahorro),
+                )
+                ListaDesplegable(
+                    options = Pocket.entries,
+                    selected = form.pocket,
+                    label = { pockets.getValue(it) },
+                    onSelect = { viewModel.update { copy(pocket = it) } },
+                )
+            }
+            if (expanded && form.place == Place.MERCADO_PAGO) {
+                Titulo(R.string.medio)
+                val methods = mapOf(
+                    Method.TRANSFERENCIA to stringResource(R.string.transferencia),
+                    Method.QR to stringResource(R.string.qr),
+                )
+                ListaDesplegable(
+                    options = methods.keys.toList(),
+                    selected = form.method,
+                    label = { methods[it].orEmpty() },
+                    onSelect = { viewModel.update { copy(method = it) } },
+                )
+            }
 
-        Titulo(R.string.categoria, Modifier.padding(top = 8.dp))
-        Categorias(viewModel.categoriesFor(form.type), form.categoryId) {
-            viewModel.update { copy(categoryId = it) }
+            Titulo(R.string.categoria, Modifier.padding(top = 8.dp))
+            Categorias(viewModel.categoriesFor(form.type), form.categoryId) {
+                viewModel.update { copy(categoryId = it) }
+            }
         }
 
         Campo(R.drawable.ic_calendar, Modifier.clickable(role = Role.Button) { pickingDate = true }) {
@@ -208,11 +240,13 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
         }
         if (viewModel.futureDate) MensajeError(R.string.error_fecha)
 
-        CampoTexto(
-            R.drawable.ic_person,
-            if (expense) R.string.a_quien else R.string.de_quien,
-            form.counterparty,
-        ) { viewModel.update { copy(counterparty = it) } }
+        if (form.type != MovementType.PROPIO) {
+            CampoTexto(
+                R.drawable.ic_person,
+                if (expense) R.string.a_quien else R.string.de_quien,
+                form.counterparty,
+            ) { viewModel.update { copy(counterparty = it) } }
+        }
         CampoTexto(R.drawable.ic_note, R.string.nota, form.note) { viewModel.update { copy(note = it) } }
     }
 
@@ -240,6 +274,17 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
             onDismiss = { pickingDate = false },
         )
     }
+}
+
+@Composable
+private fun ListaDeCuentas(
+    selected: Pair<Place, Pocket>,
+    currency: Currency,
+    onSelect: (Pair<Place, Pocket>) -> Unit,
+) {
+    val options = Pocket.entries.flatMap { pocket -> Place.entries.map { it to pocket } }
+    val names = options.associateWith { (place, pocket) -> nombreCuenta(Account(place, pocket, currency)) }
+    ListaDesplegable(options = options, selected = selected, label = { names.getValue(it) }, onSelect = onSelect)
 }
 
 @Composable

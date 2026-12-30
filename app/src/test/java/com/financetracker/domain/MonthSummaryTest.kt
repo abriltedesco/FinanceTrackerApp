@@ -25,8 +25,46 @@ class MonthSummaryTest {
                 .copy(occurredAt = at(3, 7)),
         )
 
-        assertEquals(MonthSummary(51_000, 15_700), MonthSummary.of(movements, march, Currency.ARS, zone))
-        assertEquals(MonthSummary(0, 900), MonthSummary.of(movements, march, Currency.USD, zone))
+        assertEquals(MonthSummary(51_000, 15_700, 4_300), MonthSummary.of(movements, march, Currency.ARS, zone))
+        assertEquals(MonthSummary(0, 900, 0), MonthSummary.of(movements, march, Currency.USD, zone))
+    }
+
+    private fun netSavings(vararg movements: Movement) =
+        MonthSummary.of(movements.map { it.copy(occurredAt = at(3, 10)) }, march, Currency.ARS, zone).netSavings
+
+    private fun save(amount: Long, place: Place = Place.MERCADO_PAGO) =
+        transfer(amount, place, Pocket.DISPONIBLE, place, Pocket.AHORRO)
+
+    private fun unsave(amount: Long, place: Place = Place.MERCADO_PAGO) =
+        transfer(amount, place, Pocket.AHORRO, place, Pocket.DISPONIBLE)
+
+    @Test
+    fun `el ahorro neto es lo apartado menos lo devuelto a disponible`() {
+        assertEquals(70_000, netSavings(save(100_000), unsave(30_000)))
+        assertEquals(-30_000, netSavings(unsave(30_000)))
+    }
+
+    @Test
+    fun `mover ahorro entre lugares no cambia el ahorro neto`() {
+        val move = transfer(100_000, Place.MERCADO_PAGO, Pocket.AHORRO, Place.EFECTIVO, Pocket.AHORRO)
+
+        assertEquals(0, netSavings(move))
+    }
+
+    @Test
+    fun `gastar desde el ahorro baja el ahorro neto`() {
+        val spent = expense(20_000, Place.MERCADO_PAGO, Pocket.AHORRO)
+
+        assertEquals(-20_000, netSavings(spent))
+    }
+
+    @Test
+    fun `los ajustes no cuentan en el ahorro neto`() {
+        val up = income(5_000, categoryId = SystemCategories.INCOME_ADJUSTMENT).copy(toPocket = Pocket.AHORRO)
+        val down = expense(900, pocket = Pocket.AHORRO)
+            .copy(categoryId = SystemCategories.EXPENSE_ADJUSTMENT)
+
+        assertEquals(0, netSavings(up, down))
     }
 
     @Test

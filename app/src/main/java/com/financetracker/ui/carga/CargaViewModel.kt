@@ -32,9 +32,17 @@ data class CargaForm(
     val occurredAt: Long,
     val counterparty: String = "",
     val note: String = "",
-)
+    val pocket: Pocket = Pocket.DISPONIBLE,
+    val from: Pair<Place, Pocket>,
+    val to: Pair<Place, Pocket>,
+) {
+    val sameOriginAndDestination get() = type == MovementType.PROPIO && from == to
+}
 
 data class NegativeBalance(val account: Account, val balance: Long)
+
+/** Lo que hay que confirmar antes de guardar. */
+data class SaveWarning(val fromSavings: Boolean, val negative: NegativeBalance?)
 
 class CargaViewModel(
     private val repository: FinanceRepository,
@@ -45,7 +53,7 @@ class CargaViewModel(
         private set
     var categories by mutableStateOf(emptyList<Category>())
         private set
-    var warning by mutableStateOf<NegativeBalance?>(null)
+    var warning by mutableStateOf<SaveWarning?>(null)
         private set
     var saved by mutableStateOf<Movement?>(null)
         private set
@@ -60,6 +68,7 @@ class CargaViewModel(
             categories = repository.categories.first()
             val type = MovementType.GASTO
             val suggestion = EntryDefaults.forType(type, movements)
+            val transfer = EntryDefaults.transfer(movements)
             val start = CargaForm(
                 type = type,
                 amount = "",
@@ -68,6 +77,8 @@ class CargaViewModel(
                 method = suggestion.method,
                 categoryId = suggestion.categoryId,
                 occurredAt = clock(),
+                from = transfer.fromPlace to transfer.fromPocket,
+                to = transfer.toPlace to transfer.toPocket,
             )
             initialForm = start
             form = start
@@ -87,11 +98,16 @@ class CargaViewModel(
 
     fun selectType(type: MovementType) {
         if (type == form?.type) return
+        if (type == MovementType.PROPIO) {
+            update { copy(type = type) }
+            return
+        }
         val suggestion = EntryDefaults.forType(type, movements)
         update {
             copy(
                 type = type,
                 place = suggestion.place,
+                pocket = Pocket.DISPONIBLE,
                 method = suggestion.method,
                 categoryId = suggestion.categoryId,
             )
@@ -114,9 +130,9 @@ class CargaViewModel(
         saving = true
         warning = null
         viewModelScope.launch {
-            val negative = if (confirmed) null else negativeBalanceAfter(movement)
-            if (negative != null) {
-                warning = negative
+            val pending = if (confirmed) null else warningFor(movement)
+            if (pending != null) {
+                warning = pending
                 saving = false
             } else {
                 saved = repository.addMovement(movement)
@@ -126,6 +142,12 @@ class CargaViewModel(
 
     fun dismissWarning() {
         warning = null
+    }
+
+    private suspend fun warningFor(movement: Movement): SaveWarning? {
+        val fromSavings = movement.type == MovementType.GASTO && movement.fromPocket == Pocket.AHORRO
+        val negative = negativeBalanceAfter(movement)
+        return if (fromSavings || negative != null) SaveWarning(fromSavings, negative) else null
     }
 
     private suspend fun negativeBalanceAfter(movement: Movement): NegativeBalance? {
@@ -142,19 +164,30 @@ class CargaViewModel(
         val form = form ?: return null
         val amount = Money.parse(form.amount) ?: return null
         val expense = form.type == MovementType.GASTO
-        return Movement(
+        val movement = Movement(
             type = form.type,
             amountMinor = amount,
             currency = form.currency,
             occurredAt = form.occurredAt,
             fromPlace = form.place.takeIf { expense },
-            fromPocket = Pocket.DISPONIBLE.takeIf { expense },
+            fromPocket = form.pocket.takeIf { expense },
             toPlace = form.place.takeUnless { expense },
             toPocket = Pocket.DISPONIBLE.takeUnless { expense },
             method = form.method,
             categoryId = form.categoryId,
             counterparty = form.counterparty.trim().ifEmpty { null },
             note = form.note.trim().ifEmpty { null },
+        )
+        if (form.type != MovementType.PROPIO) return movement
+        val cash = Place.EFECTIVO == form.from.first || Place.EFECTIVO == form.to.first
+        return movement.copy(
+            fromPlace = form.from.first,
+            fromPocket = form.from.second,
+            toPlace = form.to.first,
+            toPocket = form.to.second,
+            method = if (cash) Method.EFECTIVO else Method.TRANSFERENCIA,
+            categoryId = null,
+            counterparty = null,
         )
     }
 }
