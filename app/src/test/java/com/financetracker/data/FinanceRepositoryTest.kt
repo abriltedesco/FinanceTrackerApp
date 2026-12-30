@@ -3,6 +3,7 @@ package com.financetracker.data
 import androidx.test.core.app.ApplicationProvider
 import com.financetracker.data.db.AppDatabase
 import com.financetracker.domain.Account
+import com.financetracker.domain.BalanceCalculator
 import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
 import com.financetracker.domain.LoadMethod
@@ -129,6 +130,56 @@ class FinanceRepositoryTest {
         val remaining = repository.movements.first()
         assertEquals(1, remaining.size)
         assertFalse(remaining.any { it.id == second.id })
+    }
+
+    private suspend fun cashBalance() = BalanceCalculator
+        .calculate(repository.initialBalances.first(), repository.movements.first())
+        .of(Place.EFECTIVO, Pocket.DISPONIBLE, Currency.ARS)
+
+    @Test
+    fun `editar recalcula el saldo, conserva el alta y se puede deshacer`() = runBlocking {
+        repository.saveInitialBalances(mapOf(cash to 100_000L))
+        val saved = repository.addMovement(expense(15_000))
+        now = 9_000L
+
+        repository.updateMovement(saved.copy(amountMinor = 12_000, createdAt = 1))
+
+        val edited = repository.movements.first().single()
+        assertEquals(88_000L, cashBalance())
+        assertEquals(5_000L, edited.createdAt)
+        assertEquals(9_000L, edited.updatedAt)
+
+        repository.undo()
+
+        assertEquals(listOf(saved), repository.movements.first())
+        assertEquals(85_000L, cashBalance())
+    }
+
+    @Test
+    fun `una edicion invalida no cambia nada`() = runBlocking {
+        val saved = repository.addMovement(expense(100))
+
+        assertThrows(InvalidMovementException::class.java) {
+            runBlocking { repository.updateMovement(saved.copy(amountMinor = 0)) }
+        }
+
+        assertEquals(listOf(saved), repository.movements.first())
+    }
+
+    @Test
+    fun `eliminar recalcula el saldo y se puede deshacer`() = runBlocking {
+        repository.saveInitialBalances(mapOf(cash to 100_000L))
+        val saved = repository.addMovement(expense(15_000))
+
+        repository.deleteMovement(saved.id)
+
+        assertTrue(repository.movements.first().isEmpty())
+        assertEquals(100_000L, cashBalance())
+
+        repository.undo()
+
+        assertEquals(listOf(saved), repository.movements.first())
+        assertEquals(85_000L, cashBalance())
     }
 
     @Test

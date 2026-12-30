@@ -13,7 +13,17 @@ data class Balances(private val byAccount: Map<Account, Long>) {
     private fun sum(pocket: Pocket, currency: Currency) = Place.entries.sumOf { of(it, pocket, currency) }
 }
 
+data class NegativeBalance(val account: Account, val balance: Long)
+
 object BalanceCalculator {
+    /** Los saldos que un cambio deja en negativo o hunde todavía más. */
+    fun newNegatives(before: Balances, after: Balances): List<NegativeBalance> = Account.all.mapNotNull {
+        val balance = after.of(it.place, it.pocket, it.currency)
+        NegativeBalance(it, balance).takeIf { _ ->
+            balance < 0 && balance < before.of(it.place, it.pocket, it.currency)
+        }
+    }
+
     fun calculate(initial: List<InitialBalance>, movements: List<Movement>): Balances {
         val totals = mutableMapOf<Account, Long>()
         fun add(account: Account?, amount: Long) {

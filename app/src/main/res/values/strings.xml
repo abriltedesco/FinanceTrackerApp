@@ -67,4 +67,42 @@
     <string name="guardar_igual">¿Guardar igual?</string>
     <string name="queda_en">%1$s queda en %2$s.</string>
     <string name="aviso_movimiento">%1$s: %2$s</string>
+
+    <string name="editar_movimiento">Editar movimiento</string>
+    <string name="eliminar">Eliminar</string>
+    <string name="eliminar_titulo">¿Eliminar movimiento?</string>
+    <string name="eliminar_texto">Los saldos se vuelven a calcular.</string>
+    <string name="apartado">Apartado</string>
+    <string name="aviso_editado">%1$s actualizado: %2$s</string>
+    <string name="aviso_eliminado">%1$s eliminado: %2$s</string>
+
+    <string name="filtros">Filtros</string>
+    <string name="mes">Mes</string>
+    <string name="lugar">Lugar</string>
+    <string name="moneda">Moneda</string>
+    <string name="todos">Todos</string>
+    <string name="todas">Todas</string>
+    <string name="aplicar">Aplicar</string>
+    <string name="quitar_filtros">Quitar filtros</string>
+    <string name="categoria_de_gasto">%1$s (gasto)</string>
+    <string name="categoria_de_ingreso">%1$s (ingreso)</string>
+    <string name="hoy">Hoy — %1$s</string>
+    <string name="suscripcion">Suscripción</string>
+    <string name="sin_movimientos">Sin movimientos.</string>
+    <string name="sin_resultados">No hay movimientos con estos filtros.</string>
+
+    <string name="ajustes">Ajustes</string>
+    <string name="corregir_saldos">Corregir saldos</string>
+    <string name="corregir_saldos_ayuda">Cuando lo que tenés no coincide con la app.</string>
+    <string name="saldos_iniciales">Saldos iniciales</string>
+    <string name="saldos_iniciales_ayuda">La plata que tenías al empezar.</string>
+    <string name="suma_del_lugar">Suma del lugar</string>
+    <string name="saldo_real">Saldo real</string>
+    <string name="ya_coincide">Ya coincide, no hay nada que corregir.</string>
+    <string name="se_crea_gasto">Se registra un gasto de ajuste de %1$s.</string>
+    <string name="se_crea_ingreso">Se registra un ingreso de ajuste de %1$s.</string>
+    <string name="corregir_titulo">¿Corregir saldo?</string>
+    <string name="corregir">Corregir</string>
+    <string name="aviso_corregido">Saldo corregido: %1$s</string>
+    <string name="aviso_saldos_iniciales">Saldos iniciales actualizados</string>
 </resources>

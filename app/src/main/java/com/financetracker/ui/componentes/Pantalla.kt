@@ -21,11 +21,17 @@ import androidx.compose.ui.unit.dp
 import com.financetracker.R
 import com.financetracker.domain.Account
 import com.financetracker.domain.Currency
+import com.financetracker.domain.Money
+import com.financetracker.domain.NegativeBalance
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
 
 @Composable
-fun Encabezado(@StringRes title: Int, onBack: (() -> Unit)? = null) {
+fun Encabezado(
+    @StringRes title: Int,
+    onBack: (() -> Unit)? = null,
+    action: @Composable () -> Unit = {},
+) {
     Row(
         modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -38,13 +44,21 @@ fun Encabezado(@StringRes title: Int, onBack: (() -> Unit)? = null) {
         }
         Text(
             stringResource(title),
+            modifier = Modifier.weight(1f),
             style = if (onBack == null) {
                 MaterialTheme.typography.headlineMedium
             } else {
                 MaterialTheme.typography.titleLarge
             },
         )
+        action()
     }
+}
+
+/** Una frase por cada saldo que un cambio dejaría en negativo. */
+@Composable
+fun textosNegativos(negatives: List<NegativeBalance>): List<String> = negatives.map {
+    stringResource(R.string.queda_en, nombreCuenta(it.account), Money.format(it.balance, it.account.currency))
 }
 
 @Composable

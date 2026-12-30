@@ -52,7 +52,12 @@ private val cashColor = Color(0xFF4FC3C7)
 private val mercadoPagoColor = Color(0xFF9D8FF5)
 
 @Composable
-fun InicioScreen(viewModel: InicioViewModel, currency: Currency, onCurrencyChange: (Currency) -> Unit) {
+fun InicioScreen(
+    viewModel: InicioViewModel,
+    currency: Currency,
+    onCurrencyChange: (Currency) -> Unit,
+    onSettings: () -> Unit,
+) {
     val state by viewModel.data.collectAsStateWithLifecycle()
     var month by remember { mutableStateOf(YearMonth.now()) }
     LifecycleResumeEffect(Unit) {
@@ -64,7 +69,7 @@ fun InicioScreen(viewModel: InicioViewModel, currency: Currency, onCurrencyChang
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Saludo(currency, onCurrencyChange)
+        Saludo(currency, onCurrencyChange, onSettings)
 
         val data = state ?: return@Column
         // Todos los montos de Inicio pasan por acá para que el ojo los oculte.
@@ -115,7 +120,7 @@ fun InicioScreen(viewModel: InicioViewModel, currency: Currency, onCurrencyChang
 }
 
 @Composable
-private fun Saludo(currency: Currency, onCurrencyChange: (Currency) -> Unit) {
+private fun Saludo(currency: Currency, onCurrencyChange: (Currency) -> Unit, onSettings: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.bienvenido), color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -135,6 +140,9 @@ private fun Saludo(currency: Currency, onCurrencyChange: (Currency) -> Unit) {
             label = { names.getValue(it) },
             onSelect = onCurrencyChange,
         )
+        IconButton(onClick = onSettings) {
+            Icon(painterResource(R.drawable.ic_settings), stringResource(R.string.ajustes))
+        }
     }
 }
 

@@ -36,11 +36,15 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
     // Restaura lo que tocó el último cambio. Vive solo en memoria.
     private var lastUndo: (suspend () -> Unit)? = null
 
-    suspend fun addMovement(movement: Movement): Movement = change {
-        val now = clock()
+    private suspend fun requireValid(movement: Movement, now: Long) {
         val categories = db.categories().getAll().map { it.toDomain() }
         val errors = MovementValidator.validate(movement, categories, now)
         if (errors.isNotEmpty()) throw InvalidMovementException(errors)
+    }
+
+    suspend fun addMovement(movement: Movement): Movement = change {
+        val now = clock()
+        requireValid(movement, now)
 
         val saved = movement.copy(
             id = UUID.randomUUID().toString(),
@@ -50,6 +54,26 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
         )
         db.movements().insert(saved.toEntity())
         saved to { db.movements().delete(saved.id) }
+    }
+
+    suspend fun updateMovement(movement: Movement): Movement = change {
+        val previous = requireNotNull(db.movements().get(movement.id)) { "No existe el movimiento" }
+        val now = clock()
+        requireValid(movement, now)
+
+        val saved = movement.copy(
+            loadMethod = previous.loadMethod,
+            createdAt = previous.createdAt,
+            updatedAt = now,
+        )
+        db.movements().update(saved.toEntity())
+        saved to { db.movements().update(previous) }
+    }
+
+    suspend fun deleteMovement(id: String): Unit = change {
+        val previous = requireNotNull(db.movements().get(id)) { "No existe el movimiento" }
+        db.movements().delete(id)
+        Unit to { db.movements().insert(previous) }
     }
 
     /**

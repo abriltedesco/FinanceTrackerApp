@@ -1,0 +1,68 @@
+package com.financetracker.ui.ajustes
+
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
+import com.financetracker.R
+import com.financetracker.ui.componentes.Encabezado
+import com.financetracker.ui.componentes.Tarjeta
+import com.financetracker.ui.theme.FinanceColors
+
+@Composable
+fun AjustesScreen(onBack: () -> Unit, onFixBalance: () -> Unit, onInitialBalances: () -> Unit) {
+    Column(Modifier.fillMaxSize()) {
+        Encabezado(R.string.ajustes, onBack)
+        Column(
+            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Opcion(R.drawable.ic_wallet, R.string.corregir_saldos, R.string.corregir_saldos_ayuda, onFixBalance)
+            Opcion(R.drawable.ic_money, R.string.saldos_iniciales, R.string.saldos_iniciales_ayuda, onInitialBalances)
+        }
+    }
+}
+
+@Composable
+private fun Opcion(
+    @DrawableRes icon: Int,
+    @StringRes title: Int,
+    @StringRes help: Int,
+    onClick: () -> Unit,
+) {
+    Tarjeta(Modifier.clip(MaterialTheme.shapes.large).clickable(role = Role.Button, onClick = onClick)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(painterResource(icon), contentDescription = null, tint = FinanceColors.primary)
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(title), style = MaterialTheme.typography.titleMedium)
+                Text(
+                    stringResource(help),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                painterResource(R.drawable.ic_right),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}

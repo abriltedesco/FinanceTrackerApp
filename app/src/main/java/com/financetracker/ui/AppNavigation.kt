@@ -50,15 +50,23 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import com.financetracker.R
 import com.financetracker.data.FinanceRepository
 import com.financetracker.data.PreferenciasInicio
 import com.financetracker.domain.Currency
 import com.financetracker.domain.Money
+import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementType
+import com.financetracker.ui.ajustes.AjustesScreen
+import com.financetracker.ui.ajustes.CorregirSaldoScreen
+import com.financetracker.ui.ajustes.CorregirSaldoViewModel
+import com.financetracker.ui.ajustes.SaldosInicialesScreen
+import com.financetracker.ui.ajustes.SaldosInicialesViewModel
 import com.financetracker.ui.carga.CargaScreen
 import com.financetracker.ui.carga.CargaViewModel
-import com.financetracker.ui.componentes.Encabezado
+import com.financetracker.ui.historial.HistorialScreen
+import com.financetracker.ui.historial.HistorialViewModel
 import com.financetracker.ui.inicio.InicioScreen
 import com.financetracker.ui.inicio.InicioViewModel
 import com.financetracker.ui.primeruso.PrimerUsoScreen
@@ -74,7 +82,16 @@ data object Inicio
 data object Historial
 
 @Serializable
-data object Carga
+data class Carga(val movementId: String? = null)
+
+@Serializable
+data object Ajustes
+
+@Serializable
+data object CorregirSaldos
+
+@Serializable
+data object SaldosIniciales
 
 @Composable
 fun AppNavigation(repository: FinanceRepository, preferences: PreferenciasInicio) {
@@ -95,6 +112,18 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
     val incomeLabel = stringResource(R.string.ingreso)
     val transferLabel = stringResource(R.string.mover)
     val savedMessage = stringResource(R.string.aviso_movimiento)
+    val editedMessage = stringResource(R.string.aviso_editado)
+    val deletedMessage = stringResource(R.string.aviso_eliminado)
+    val fixedMessage = stringResource(R.string.aviso_corregido)
+    val initialBalancesMessage = stringResource(R.string.aviso_saldos_iniciales)
+    fun describe(message: String, movement: Movement): String {
+        val type = when (movement.type) {
+            MovementType.GASTO -> expenseLabel
+            MovementType.INGRESO -> incomeLabel
+            MovementType.PROPIO -> transferLabel
+        }
+        return message.format(type, Money.format(movement.amountMinor, movement.currency))
+    }
     val navController = rememberNavController()
     val entry by navController.currentBackStackEntryAsState()
     val destination = entry?.destination
@@ -114,12 +143,13 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
     CompositionLocalProvider(LocalAvisos provides avisos) {
         Scaffold(
             bottomBar = {
-                if (destination != null && !destination.hasRoute<Carga>()) {
+                val inHistory = destination?.hasRoute<Historial>() == true
+                if (destination != null && (inHistory || destination.hasRoute<Inicio>())) {
                     BottomBar(
-                        inHistory = destination.hasRoute<Historial>(),
+                        inHistory = inHistory,
                         onHome = { openTab(Inicio) },
                         onHistory = { openTab(Historial) },
-                        onAdd = { navController.navigate(Carga) { launchSingleTop = true } },
+                        onAdd = { navController.navigate(Carga()) { launchSingleTop = true } },
                     )
                 }
             },
@@ -145,22 +175,60 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         viewModel { InicioViewModel(repository, preferences) },
                         currency,
                         onCurrencyChange = { currency = it },
+                        onSettings = { navController.navigate(Ajustes) { launchSingleTop = true } },
                     )
                 }
-                composable<Historial> { Encabezado(R.string.historial) }
-                composable<Carga> {
+                composable<Historial> {
+                    HistorialScreen(viewModel { HistorialViewModel(repository) }) {
+                        navController.navigate(Carga(it.id)) { launchSingleTop = true }
+                    }
+                }
+                composable<Carga> { carga ->
+                    val movementId = carga.toRoute<Carga>().movementId
                     CargaScreen(
-                        viewModel { CargaViewModel(repository) },
+                        viewModel { CargaViewModel(repository, movementId) },
+                        onClose = { navController.popBackStack() },
+                        onSaved = {
+                            if (movementId == null) {
+                                currency = it.currency
+                                navController.popBackStack<Inicio>(inclusive = false)
+                                avisos.cambio(describe(savedMessage, it))
+                            } else {
+                                navController.popBackStack()
+                                avisos.cambio(describe(editedMessage, it))
+                            }
+                        },
+                        onDeleted = {
+                            navController.popBackStack()
+                            avisos.cambio(describe(deletedMessage, it))
+                        },
+                    )
+                }
+                composable<Ajustes> {
+                    AjustesScreen(
+                        onBack = { navController.popBackStack() },
+                        onFixBalance = { navController.navigate(CorregirSaldos) { launchSingleTop = true } },
+                        onInitialBalances = { navController.navigate(SaldosIniciales) { launchSingleTop = true } },
+                    )
+                }
+                composable<CorregirSaldos> {
+                    CorregirSaldoScreen(
+                        viewModel { CorregirSaldoViewModel(repository, currency) },
                         onClose = { navController.popBackStack() },
                         onSaved = {
                             currency = it.currency
                             navController.popBackStack<Inicio>(inclusive = false)
-                            val type = when (it.type) {
-                                MovementType.GASTO -> expenseLabel
-                                MovementType.INGRESO -> incomeLabel
-                                MovementType.PROPIO -> transferLabel
-                            }
-                            avisos.cambio(savedMessage.format(type, Money.format(it.amountMinor, it.currency)))
+                            avisos.cambio(fixedMessage.format(Money.format(it.amountMinor, it.currency)))
+                        },
+                    )
+                }
+                composable<SaldosIniciales> {
+                    SaldosInicialesScreen(
+                        viewModel { SaldosInicialesViewModel(repository) },
+                        onClose = { navController.popBackStack() },
+                        onSaved = {
+                            navController.popBackStack<Inicio>(inclusive = false)
+                            avisos.cambio(initialBalancesMessage)
                         },
                     )
                 }

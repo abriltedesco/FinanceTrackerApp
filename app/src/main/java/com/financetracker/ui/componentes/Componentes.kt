@@ -93,6 +93,8 @@ private val icons = mapOf(
     "piggy" to R.drawable.ic_piggy,
     "all" to R.drawable.ic_all,
     "cart" to R.drawable.ic_cart,
+    "filter" to R.drawable.ic_filter,
+    "settings" to R.drawable.ic_settings,
 )
 
 /** Una clave desconocida (por ejemplo, de un archivo importado) muestra el icono de "Otros". */
@@ -180,6 +182,7 @@ fun <T> Chips(
     label: (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
+    icon: ((T) -> Pair<Int, Color>)? = null,
 ) {
     Row(
         modifier = modifier.fillMaxWidth().selectableGroup(),
@@ -193,7 +196,7 @@ fun <T> Chips(
                 FinanceColors.surface
             }
             val border = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-            Box(
+            Row(
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
@@ -201,8 +204,12 @@ fun <T> Chips(
                     .background(background)
                     .border(1.dp, border, CircleShape)
                     .selectable(selected = active, role = Role.Tab, onClick = { onSelect(option) }),
-                contentAlignment = Alignment.Center,
+                horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
+                icon?.invoke(option)?.let { (drawable, tint) ->
+                    Icon(painterResource(drawable), contentDescription = null, Modifier.size(18.dp), tint = tint)
+                }
                 Text(
                     label(option),
                     style = if (active) {

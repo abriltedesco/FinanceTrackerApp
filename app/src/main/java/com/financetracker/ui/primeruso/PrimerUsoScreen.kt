@@ -22,16 +22,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.financetracker.R
-import com.financetracker.domain.Account
-import com.financetracker.domain.Currency
-import com.financetracker.domain.Place
-import com.financetracker.domain.Pocket
 import com.financetracker.ui.componentes.BotonPrincipal
-import com.financetracker.ui.componentes.CampoMonto
 import com.financetracker.ui.componentes.DialogoDescartar
-import com.financetracker.ui.componentes.Tarjeta
-import com.financetracker.ui.componentes.nombreLugar
-import com.financetracker.ui.componentes.nombreMoneda
+import com.financetracker.ui.componentes.FormularioSaldos
 
 @Composable
 fun PrimerUsoScreen(viewModel: PrimerUsoViewModel) {
@@ -51,31 +44,7 @@ fun PrimerUsoScreen(viewModel: PrimerUsoViewModel) {
                     stringResource(R.string.primer_uso_ayuda),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                Currency.entries.forEach { currency ->
-                    Text(nombreMoneda(currency), style = MaterialTheme.typography.titleLarge)
-                    Place.entries.forEach { place ->
-                        Tarjeta {
-                            Text(nombreLugar(place), style = MaterialTheme.typography.titleMedium)
-                            Pocket.entries.forEach { pocket ->
-                                val account = Account(place, pocket, currency)
-                                Text(
-                                    stringResource(
-                                        if (pocket == Pocket.DISPONIBLE) R.string.disponible else R.string.ahorro,
-                                    ),
-                                    modifier = Modifier.padding(top = 12.dp),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                CampoMonto(
-                                    value = viewModel.amounts[account].orEmpty(),
-                                    onValueChange = { viewModel.amounts[account] = it },
-                                    currency = currency,
-                                    textStyle = MaterialTheme.typography.titleLarge,
-                                )
-                            }
-                        }
-                    }
-                }
+                FormularioSaldos(viewModel.amounts) { account, text -> viewModel.amounts[account] = text }
             }
             BotonPrincipal(
                 stringResource(R.string.empezar),

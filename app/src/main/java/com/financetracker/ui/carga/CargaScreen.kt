@@ -60,6 +60,7 @@ import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementType
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
+import com.financetracker.domain.SystemCategories
 import com.financetracker.ui.componentes.CampoMonto
 import com.financetracker.ui.componentes.DialogoConfirmar
 import com.financetracker.ui.componentes.DialogoDescartar
@@ -69,6 +70,7 @@ import com.financetracker.ui.componentes.iconoDe
 import com.financetracker.ui.componentes.nombreCuenta
 import com.financetracker.ui.componentes.nombreLugar
 import com.financetracker.ui.componentes.nombreMoneda
+import com.financetracker.ui.componentes.textosNegativos
 import com.financetracker.ui.theme.FinanceColors
 import java.time.Instant
 import java.time.ZoneId
@@ -77,18 +79,31 @@ import java.time.format.DateTimeFormatter
 private val dateFormat = DateTimeFormatter.ofPattern("dd/MM/yyyy • HH:mm")
 
 @Composable
-fun CargaScreen(viewModel: CargaViewModel, onClose: () -> Unit, onSaved: (Movement) -> Unit) {
+fun CargaScreen(
+    viewModel: CargaViewModel,
+    onClose: () -> Unit,
+    onSaved: (Movement) -> Unit,
+    onDeleted: (Movement) -> Unit,
+) {
     var discarding by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = viewModel.dirty) { discarding = true }
     LaunchedEffect(viewModel.saved) { viewModel.saved?.let(onSaved) }
+    LaunchedEffect(viewModel.deleted) { viewModel.deleted?.let(onDeleted) }
+    LaunchedEffect(viewModel.missing) { if (viewModel.missing) onClose() }
 
     Column(Modifier.fillMaxSize()) {
         Encabezado(
-            R.string.nueva_transaccion,
+            if (viewModel.editing) R.string.editar_movimiento else R.string.nueva_transaccion,
             onBack = { if (viewModel.dirty) discarding = true else onClose() },
-        )
-        viewModel.form?.let { Formulario(viewModel, it) }
+        ) {
+            if (viewModel.editing) {
+                TextButton(onClick = viewModel::requestDelete) {
+                    Text(stringResource(R.string.eliminar), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        }
+        viewModel.form?.let { Formulario(viewModel, it, onClose) }
     }
 
     if (discarding) {
@@ -96,29 +111,38 @@ fun CargaScreen(viewModel: CargaViewModel, onClose: () -> Unit, onSaved: (Moveme
     }
     viewModel.warning?.let { warning ->
         val savings = if (warning.fromSavings) stringResource(R.string.sale_de_ahorro) else null
-        val negative = warning.negative?.let {
-            stringResource(
-                R.string.queda_en,
-                nombreCuenta(it.account),
-                Money.format(it.balance, it.account.currency),
-            )
-        }
+        val negatives = textosNegativos(warning.negatives)
         DialogoConfirmar(
             title = stringResource(R.string.guardar_igual),
-            text = listOfNotNull(savings, negative).joinToString(" "),
+            text = (listOfNotNull(savings) + negatives).joinToString(" "),
             confirm = stringResource(R.string.guardar),
             cancel = stringResource(R.string.cancelar),
             onConfirm = { viewModel.save(confirmed = true) },
             onCancel = viewModel::dismissWarning,
         )
     }
+    viewModel.deleteRequest?.let { request ->
+        val detail = stringResource(R.string.eliminar_texto)
+        val negatives = textosNegativos(request.negatives)
+        DialogoConfirmar(
+            title = stringResource(R.string.eliminar_titulo),
+            text = (listOf(detail) + negatives).joinToString(" "),
+            confirm = stringResource(R.string.eliminar),
+            cancel = stringResource(R.string.cancelar),
+            onConfirm = viewModel::delete,
+            onCancel = viewModel::dismissDelete,
+        )
+    }
 }
 
 @Composable
-private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
-    var expanded by rememberSaveable { mutableStateOf(false) }
+private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm, onClose: () -> Unit) {
+    // Al editar, lo que no está en su valor habitual se muestra desplegado.
+    var expanded by rememberSaveable {
+        mutableStateOf(viewModel.editing && (form.pocket == Pocket.AHORRO || form.method == Method.QR))
+    }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
-    var focused by rememberSaveable { mutableStateOf(false) }
+    var focused by rememberSaveable { mutableStateOf(viewModel.editing) }
     val amountFocus = remember { FocusRequester() }
     val expense = form.type == MovementType.GASTO
 
@@ -181,7 +205,9 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
             if (form.sameOriginAndDestination) MensajeError(R.string.error_mismo_destino)
         } else {
             // En un ingreso en efectivo no hay nada más para elegir: el medio es automático.
-            val extras = expense || form.place == Place.MERCADO_PAGO
+            // Un ajuste además puede entrar al ahorro.
+            val choosesPocket = expense || SystemCategories.isAdjustment(form.categoryId)
+            val extras = choosesPocket || form.place == Place.MERCADO_PAGO
             Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Titulo(if (expense) R.string.paga_con else R.string.entro_en, Modifier.weight(1f))
                 if (extras) {
@@ -197,8 +223,8 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
                 label = { places.getValue(it) },
                 onSelect = viewModel::selectPlace,
             )
-            if (expanded && expense) {
-                Titulo(R.string.sale_de)
+            if (expanded && choosesPocket) {
+                Titulo(if (expense) R.string.sale_de else R.string.apartado)
                 val pockets = mapOf(
                     Pocket.DISPONIBLE to stringResource(R.string.disponible),
                     Pocket.AHORRO to stringResource(R.string.ahorro),
@@ -251,7 +277,8 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm) {
     }
 
     Button(
-        onClick = { viewModel.save() },
+        // Sin cambios no se reescribe el movimiento.
+        onClick = { if (viewModel.editing && !viewModel.dirty) onClose() else viewModel.save() },
         enabled = viewModel.canSave,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).heightIn(min = 56.dp),
         colors = ButtonDefaults.buttonColors(

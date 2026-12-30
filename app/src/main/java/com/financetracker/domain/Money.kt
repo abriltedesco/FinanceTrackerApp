@@ -23,6 +23,12 @@ object Money {
         Currency.USD -> "US$"
     }
 
+    /** El texto con el que un campo de monto muestra un valor ya guardado. */
+    fun toInput(minor: Long): String {
+        val cents = minor % 100
+        return if (cents == 0L) "${minor / 100}" else "${minor / 100},${cents.toString().padStart(2, '0')}"
+    }
+
     fun format(minor: Long, currency: Currency): String {
         val sign = if (minor < 0) "-" else ""
         val absolute = minor.absoluteValue

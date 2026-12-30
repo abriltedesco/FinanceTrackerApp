@@ -114,16 +114,16 @@ propios y el ahorro neto es correcto.
 
 **Depende de**: US1. El filtro y la edición de movimientos propios se prueban con US2.
 
-- [ ] T041 [P] [US3] Escribir `TEST/domain/HistoryFilterTest.kt`: orden, agrupación por día y filtros combinados por mes, tipo, lugar (incluido Ahorro, por origen o destino), moneda y categoría
-- [ ] T042 [P] [US3] Escribir `TEST/domain/BalanceAdjustmentTest.kt` con "Corrección de saldo" de `data-model.md`, incluidos diferencia cero, ajuste sobre ahorro y medio en Mercado Pago
-- [ ] T043 [US3] Agregar a `TEST/data/FinanceRepositoryTest.kt` edición y eliminación con saldos recalculados, y deshacerlas
-- [ ] T044 [P] [US3] Implementar `MAIN/domain/HistoryFilter.kt`
-- [ ] T045 [P] [US3] Implementar `MAIN/domain/BalanceAdjustment.kt`
-- [ ] T046 [US3] Agregar editar (actualiza `data-model.md` `Movimiento.updatedAt`, conserva `Movimiento.createdAt`), eliminar y actualizar saldos iniciales en `MAIN/data/FinanceRepository.kt`, todos con "Deshacer"
-- [ ] T047 [US3] Crear Historial de `contracts/ui.md` en `MAIN/ui/historial/HistorialScreen.kt` y `MAIN/ui/historial/HistorialViewModel.kt`: encabezados por día, chips Todos/Ingresos/Gastos, icono para los demás filtros, filas con `>`, distinción por icono, signo, texto y color, marca "Suscripción" según `Movimiento.loadMethod`, y estado vacío
-- [ ] T048 [US3] Agregar edición y eliminación a `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`, abiertas desde Historial: confirmación, aviso de saldo negativo calculado sin el efecto anterior, ajustes editables por completo según "Corrección de saldo" de `data-model.md`, confirmación al descartar y "Deshacer"
-- [ ] T049 [US3] Crear el menú de ajustes en `MAIN/ui/ajustes/AjustesScreen.kt`, abierto con un icono en el encabezado de Inicio, y "Corregir saldos" en `MAIN/ui/ajustes/CorregirSaldoScreen.kt` y `MAIN/ui/ajustes/CorregirSaldoViewModel.kt`, con transferencia o QR en Mercado Pago, volver sin guardar y "Deshacer"
-- [ ] T050 [US3] Crear "Saldos iniciales" en `MAIN/ui/ajustes/SaldosInicialesScreen.kt` y `MAIN/ui/ajustes/SaldosInicialesViewModel.kt` (`data-model.md` `Saldo inicial.amountMinor`, `Saldo inicial.updatedAt`), con aviso de saldo negativo, confirmación al descartar y "Deshacer", y validar User Story 3 en el teléfono
+- [X] T041 [P] [US3] Escribir `TEST/domain/HistoryFilterTest.kt`: orden, agrupación por día y filtros combinados por mes, tipo, lugar (incluido Ahorro, por origen o destino), moneda y categoría
+- [X] T042 [P] [US3] Escribir `TEST/domain/BalanceAdjustmentTest.kt` con "Corrección de saldo" de `data-model.md`, incluidos diferencia cero, ajuste sobre ahorro y medio en Mercado Pago
+- [X] T043 [US3] Agregar a `TEST/data/FinanceRepositoryTest.kt` edición y eliminación con saldos recalculados, y deshacerlas
+- [X] T044 [P] [US3] Implementar `MAIN/domain/HistoryFilter.kt`
+- [X] T045 [P] [US3] Implementar `MAIN/domain/BalanceAdjustment.kt`
+- [X] T046 [US3] Agregar editar (actualiza `data-model.md` `Movimiento.updatedAt`, conserva `Movimiento.createdAt`), eliminar y actualizar saldos iniciales en `MAIN/data/FinanceRepository.kt`, todos con "Deshacer"
+- [X] T047 [US3] Crear Historial de `contracts/ui.md` en `MAIN/ui/historial/HistorialScreen.kt` y `MAIN/ui/historial/HistorialViewModel.kt`: encabezados por día, chips Todos/Ingresos/Gastos, icono para los demás filtros, filas con `>`, distinción por icono, signo, texto y color, marca "Suscripción" según `Movimiento.loadMethod`, y estado vacío
+- [X] T048 [US3] Agregar edición y eliminación a `MAIN/ui/carga/CargaScreen.kt` y `MAIN/ui/carga/CargaViewModel.kt`, abiertas desde Historial: confirmación, aviso de saldo negativo calculado sin el efecto anterior, ajustes editables por completo según "Corrección de saldo" de `data-model.md`, confirmación al descartar y "Deshacer"
+- [X] T049 [US3] Crear el menú de ajustes en `MAIN/ui/ajustes/AjustesScreen.kt`, abierto con un icono en el encabezado de Inicio, y "Corregir saldos" en `MAIN/ui/ajustes/CorregirSaldoScreen.kt` y `MAIN/ui/ajustes/CorregirSaldoViewModel.kt`, con transferencia o QR en Mercado Pago, volver sin guardar y "Deshacer"
+- [X] T050 [US3] Crear "Saldos iniciales" en `MAIN/ui/ajustes/SaldosInicialesScreen.kt` y `MAIN/ui/ajustes/SaldosInicialesViewModel.kt` (`data-model.md` `Saldo inicial.amountMinor`, `Saldo inicial.updatedAt`), con aviso de saldo negativo, confirmación al descartar y "Deshacer", y validar User Story 3 en el teléfono
 
 **Checkpoint**: US1 a US3 funcionan.
 
