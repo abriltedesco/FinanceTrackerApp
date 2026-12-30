@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fondo">#0C1220</color>
+
+    <!-- Evita el destello claro antes de que Compose dibuje la primera pantalla. -->
+    <style name="Theme.FinanceTracker" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+</resources>

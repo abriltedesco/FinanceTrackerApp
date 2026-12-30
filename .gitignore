@@ -1,0 +1,23 @@
+# Gradle y Android
+.gradle/
+.kotlin/
+build/
+local.properties
+captures/
+*.apk
+*.aab
+
+# Claves de firma y secretos
+*.jks
+*.keystore
+.env*
+
+# IDE y sistema
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp

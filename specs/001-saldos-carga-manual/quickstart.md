@@ -2,7 +2,7 @@
 
 ## Requisitos previos
 
-1. Instalar Android Studio y, desde su SDK Manager, **Android SDK Platform 37** y Build-Tools.
+1. Instalar Android Studio y, desde su SDK Manager, **Android SDK Platform 37.1** y Build-Tools.
 2. JDK 21 (ya instalado).
 3. Un teléfono con Android 8 o superior y la depuración por USB activada, o un emulador.
 

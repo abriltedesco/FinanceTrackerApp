@@ -15,6 +15,8 @@ compatibilidad del conjunto se confirma con la primera compilación.
 
 - **Decision**: Android Gradle Plugin 9.5.3, Gradle 9.9.4, JDK 21, `compileSdk`/`targetSdk` 37,
   `minSdk` 26 (Android 8).
+- **Ajuste (2026-12-30, primera compilación)**: se compila contra la plataforma **37.1**, porque
+  Compose 1.13.1 (BOM 2026.12.00) no acepta 37.0. `targetSdk` sigue en 37.
 - **Rationale**: Versiones estables actuales; JDK 21 ya está instalado. `minSdk` 26 cubre casi
   cualquier teléfono en uso e incluye `java.time`.
 - **Alternatives considered**: `minSdk` más alto (no aporta nada a este alcance).

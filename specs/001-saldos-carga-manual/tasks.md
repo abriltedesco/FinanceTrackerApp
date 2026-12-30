@@ -28,12 +28,12 @@ paralelo con las otras `[P]` contiguas.
 
 **Purpose**: un proyecto Android que compila y se instala.
 
-- [ ] T001 (manual, la hace la persona usuaria) Instalar Android Studio y, en su SDK Manager, Platform 37, Build-Tools y Platform-Tools; activar la depuración USB del teléfono, según `specs/001-saldos-carga-manual/quickstart.md`
-- [ ] T002 Crear `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml` y `.gitignore` con las versiones de `specs/001-saldos-carga-manual/research.md`, e ignorar `local.properties` y las carpetas `build/`
-- [ ] T003 Generar el wrapper de Gradle 9.9.4 (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) y crear `local.properties` con `sdk.dir` del SDK instalado
-- [ ] T004 Crear `app/build.gradle.kts` con `compileSdk`/`targetSdk` 37, `minSdk` 26, Compose, KSP, Room, serialización, JUnit 4, Robolectric y `room-testing`, con recursos de Android y los esquemas de `app/schemas/` disponibles en las pruebas
-- [ ] T005 Crear `app/src/main/AndroidManifest.xml` sin permiso `INTERNET` y con `allowBackup="false"`, `app/src/main/res/xml/data_extraction_rules.xml` que excluya todos los datos, `app/src/main/res/values/strings.xml` en español y `MAIN/MainActivity.kt` mínima
-- [ ] T006 Compilar e instalar con `.\gradlew.bat installDebug` y `.\gradlew.bat lintDebug`, ajustando `gradle/libs.versions.toml` si alguna versión no es compatible y anotando el cambio en `specs/001-saldos-carga-manual/research.md`
+- [X] T001 (manual, la hace la persona usuaria) Instalar Android Studio y, en su SDK Manager, Platform 37, Build-Tools y Platform-Tools; activar la depuración USB del teléfono, según `specs/001-saldos-carga-manual/quickstart.md`
+- [X] T002 Crear `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties`, `gradle/libs.versions.toml` y `.gitignore` con las versiones de `specs/001-saldos-carga-manual/research.md`, e ignorar `local.properties` y las carpetas `build/`
+- [X] T003 Generar el wrapper de Gradle 9.9.4 (`gradlew`, `gradlew.bat`, `gradle/wrapper/`) y crear `local.properties` con `sdk.dir` del SDK instalado
+- [X] T004 Crear `app/build.gradle.kts` con `compileSdk`/`targetSdk` 37, `minSdk` 26, Compose, KSP, Room, serialización, JUnit 4, Robolectric y `room-testing`, con recursos de Android y los esquemas de `app/schemas/` disponibles en las pruebas
+- [X] T005 Crear `app/src/main/AndroidManifest.xml` sin permiso `INTERNET` y con `allowBackup="false"`, `app/src/main/res/xml/data_extraction_rules.xml` que excluya todos los datos, `app/src/main/res/values/strings.xml` en español y `MAIN/MainActivity.kt` mínima
+- [X] T006 Compilar e instalar con `.\gradlew.bat installDebug` y `.\gradlew.bat lintDebug`, ajustando `gradle/libs.versions.toml` si alguna versión no es compatible y anotando el cambio en `specs/001-saldos-carga-manual/research.md`
 
 ---
 
