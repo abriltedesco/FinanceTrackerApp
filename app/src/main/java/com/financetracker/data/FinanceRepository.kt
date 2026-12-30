@@ -1,0 +1,102 @@
+package com.financetracker.data
+
+import androidx.room.withTransaction
+import com.financetracker.data.db.AppDatabase
+import com.financetracker.data.db.InitialBalanceEntity
+import com.financetracker.data.db.toEntity
+import com.financetracker.domain.Account
+import com.financetracker.domain.Category
+import com.financetracker.domain.InitialBalance
+import com.financetracker.domain.LoadMethod
+import com.financetracker.domain.Money
+import com.financetracker.domain.Movement
+import com.financetracker.domain.MovementError
+import com.financetracker.domain.MovementValidator
+import java.util.UUID
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+class InvalidMovementException(val errors: Set<MovementError>) :
+    IllegalArgumentException("Movimiento inválido: $errors")
+
+class FinanceRepository(private val db: AppDatabase, private val clock: () -> Long) {
+    val movements: Flow<List<Movement>> =
+        db.movements().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    val categories: Flow<List<Category>> =
+        db.categories().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    val initialBalances: Flow<List<InitialBalance>> =
+        db.initialBalances().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    private val mutex = Mutex()
+
+    // Restaura lo que tocó el último cambio. Vive solo en memoria.
+    private var lastUndo: (suspend () -> Unit)? = null
+
+    suspend fun addMovement(movement: Movement): Movement = change {
+        val now = clock()
+        val categories = db.categories().getAll().map { it.toDomain() }
+        val errors = MovementValidator.validate(movement, categories, now)
+        if (errors.isNotEmpty()) throw InvalidMovementException(errors)
+
+        val saved = movement.copy(
+            id = UUID.randomUUID().toString(),
+            loadMethod = LoadMethod.MANUAL,
+            createdAt = now,
+            updatedAt = now,
+        )
+        db.movements().insert(saved.toEntity())
+        saved to { db.movements().delete(saved.id) }
+    }
+
+    /**
+     * Escribe las ocho filas. Las cuentas que no vienen en [amounts] conservan su valor
+     * o, la primera vez, quedan en cero sin fecha de carga.
+     */
+    suspend fun saveInitialBalances(amounts: Map<Account, Long>) {
+        require(amounts.values.all { it in 0..Money.MAX_MINOR }) { "Saldo inicial fuera de rango" }
+        change {
+            val dao = db.initialBalances()
+            val previous = dao.getAll()
+            val existing = previous.associateBy { it.toDomain().account }
+            val now = clock()
+            val rows = Account.all.map { account ->
+                val old = existing[account]
+                val amount = amounts[account]
+                when {
+                    old != null && (amount == null || amount == old.amountMinor) -> old
+                    else -> InitialBalanceEntity(
+                        account.place,
+                        account.pocket,
+                        account.currency,
+                        amountMinor = amount ?: 0,
+                        updatedAt = if (amount == null) 0 else now,
+                    )
+                }
+            }
+            dao.deleteAll()
+            dao.insertAll(rows)
+            Unit to {
+                dao.deleteAll()
+                dao.insertAll(previous)
+            }
+        }
+    }
+
+    /** Deshace el último cambio. Devuelve `false` si no había nada para deshacer. */
+    suspend fun undo(): Boolean = mutex.withLock {
+        val restore = lastUndo ?: return false
+        db.withTransaction { restore() }
+        lastUndo = null
+        true
+    }
+
+    private suspend fun <T> change(block: suspend () -> Pair<T, suspend () -> Unit>): T = mutex.withLock {
+        val (result, restore) = db.withTransaction { block() }
+        lastUndo = restore
+        result
+    }
+}

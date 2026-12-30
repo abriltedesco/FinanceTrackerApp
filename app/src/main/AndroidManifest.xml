@@ -8,6 +8,7 @@
         tools:node="remove" />
 
     <application
+        android:name=".FinanceApp"
         android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="false"

@@ -41,25 +41,25 @@ paralelo con las otras `[P]` contiguas.
 
 **Purpose**: modelo, montos, saldos, base de datos, sistema visual y estructura de pantallas.
 
-- [ ] T007 [P] Definir los enums de "Valores fijos" de `data-model.md` en `MAIN/domain/Enums.kt`, y los ids fijos de las categorías "Ajuste" y "Sueldo" en `MAIN/domain/SystemCategories.kt`
-- [ ] T008 Definir `Movement` en `MAIN/domain/Movement.kt` con `data-model.md` `Movimiento.id`, `Movimiento.type`, `Movimiento.amountMinor`, `Movimiento.currency`, `Movimiento.occurredAt`, `Movimiento.fromPlace`, `Movimiento.fromPocket`, `Movimiento.toPlace`, `Movimiento.toPocket`, `Movimiento.method`, `Movimiento.categoryId`, `Movimiento.counterparty`, `Movimiento.note`, `Movimiento.loadMethod`, `Movimiento.createdAt` y `Movimiento.updatedAt`
-- [ ] T009 [P] Definir `Category` e `InitialBalance` en `MAIN/domain/Category.kt` y `MAIN/domain/InitialBalance.kt` con `data-model.md` `Categoría.id`, `Categoría.name`, `Categoría.kind`, `Categoría.icon`, `Categoría.color`, `Categoría.system`, `Categoría.updatedAt`, `Saldo inicial.amountMinor` y `Saldo inicial.updatedAt`, clave lugar + apartado + moneda
-- [ ] T010 [P] Escribir `TEST/domain/MoneyTest.kt`: lectura de "1.234,50", más de dos decimales, vacío, cero, negativo, máximo, y formato `$` y `US$`
-- [ ] T011 Implementar `MAIN/domain/Money.kt` (texto ↔ centavos con `BigDecimal`, formato argentino, límites de `data-model.md` `Movimiento.amountMinor`)
-- [ ] T012 [P] Escribir `TEST/domain/BalanceCalculatorTest.kt`: saldo inicial más entradas menos salidas, disponible, ahorro, total, monedas separadas y 5.000 movimientos
-- [ ] T013 Implementar `MAIN/domain/BalanceCalculator.kt` según "Cálculos" de `data-model.md`
-- [ ] T014 [P] Escribir `TEST/domain/MovementValidatorTest.kt` con las reglas de cada tipo, medio por lugar, categoría, contraparte y fecha futura
-- [ ] T015 Implementar `MAIN/domain/MovementValidator.kt` con las "Reglas" de `data-model.md` para `Movimiento.fromPlace`, `Movimiento.fromPocket`, `Movimiento.toPlace`, `Movimiento.toPocket`, `Movimiento.method`, `Movimiento.categoryId`, `Movimiento.counterparty`, `Movimiento.occurredAt` y `Movimiento.amountMinor`
-- [ ] T016 Crear entidades, DAOs y base en `MAIN/data/db/Entities.kt`, `MAIN/data/db/Daos.kt` y `MAIN/data/db/AppDatabase.kt`, con exportación del esquema a `app/schemas/`
-- [ ] T017 Sembrar al crear la base las categorías de FR-013 más "Ajuste" de cada `kind`, con ids fijos (`data-model.md` `Categoría.id`, `Categoría.system`, `Categoría.icon`, `Categoría.color`), en `MAIN/data/db/SeedCategories.kt`, con los iconos y colores de la maqueta
-- [ ] T018 Escribir `TEST/data/FinanceRepositoryTest.kt` (Robolectric, base en memoria): semilla, guardar y leer un movimiento, guardar saldos iniciales, rechazar un movimiento inválido y deshacer un alta
-- [ ] T019 Implementar `MAIN/data/FinanceRepository.kt` (flujos de movimientos, categorías y saldos iniciales; alta con validación; fija `data-model.md` `Movimiento.id`, `Movimiento.loadMethod`, `Movimiento.createdAt`, `Movimiento.updatedAt`), con el mecanismo "Deshacer" de `data-model.md`, y crearlo en `MAIN/FinanceApp.kt`, registrada en el manifiesto
-- [ ] T020 [P] Agregar Plus Jakarta Sans con su licencia OFL en `app/src/main/res/font/` y convertir los iconos de la maqueta en vectores en `app/src/main/res/drawable/`
-- [ ] T021 Crear el tema Material 3 solo oscuro, sin color dinámico, en `MAIN/ui/theme/Theme.kt`, con los colores, tipografía, tamaños y radios de "Diseño visual" de `contracts/ui.md`
-- [ ] T022 [P] Escribir `TEST/ui/CampoMontoTest.kt`: puntos de miles, coma, dos decimales, punto escrito ignorado y posición del cursor (FR-033)
-- [ ] T023 Implementar el campo de monto único en `MAIN/ui/componentes/CampoMonto.kt` con una `VisualTransformation` (decisión 11 de `research.md`); usarlo en todos los montos de la app
-- [ ] T024 Crear en `MAIN/ui/componentes/Componentes.kt` las piezas de la maqueta: tarjeta, lista desplegable, círculo de categoría, chips y botón principal
-- [ ] T025 Crear la navegación con la barra inferior flotante de la maqueta (Inicio, botón central de carga e Historial, sin "Más") en `MAIN/ui/AppNavigation.kt`, con pantallas vacías, flecha y gesto para volver y un aviso común con "Deshacer" de 10 segundos (FR-025, FR-026), y conectarla en `MAIN/MainActivity.kt`
+- [X] T007 [P] Definir los enums de "Valores fijos" de `data-model.md` en `MAIN/domain/Enums.kt`, y los ids fijos de las categorías "Ajuste" y "Sueldo" en `MAIN/domain/SystemCategories.kt`
+- [X] T008 Definir `Movement` en `MAIN/domain/Movement.kt` con `data-model.md` `Movimiento.id`, `Movimiento.type`, `Movimiento.amountMinor`, `Movimiento.currency`, `Movimiento.occurredAt`, `Movimiento.fromPlace`, `Movimiento.fromPocket`, `Movimiento.toPlace`, `Movimiento.toPocket`, `Movimiento.method`, `Movimiento.categoryId`, `Movimiento.counterparty`, `Movimiento.note`, `Movimiento.loadMethod`, `Movimiento.createdAt` y `Movimiento.updatedAt`
+- [X] T009 [P] Definir `Category` e `InitialBalance` en `MAIN/domain/Category.kt` y `MAIN/domain/InitialBalance.kt` con `data-model.md` `Categoría.id`, `Categoría.name`, `Categoría.kind`, `Categoría.icon`, `Categoría.color`, `Categoría.system`, `Categoría.updatedAt`, `Saldo inicial.amountMinor` y `Saldo inicial.updatedAt`, clave lugar + apartado + moneda
+- [X] T010 [P] Escribir `TEST/domain/MoneyTest.kt`: lectura de "1.234,50", más de dos decimales, vacío, cero, negativo, máximo, y formato `$` y `US$`
+- [X] T011 Implementar `MAIN/domain/Money.kt` (texto ↔ centavos con `BigDecimal`, formato argentino, límites de `data-model.md` `Movimiento.amountMinor`)
+- [X] T012 [P] Escribir `TEST/domain/BalanceCalculatorTest.kt`: saldo inicial más entradas menos salidas, disponible, ahorro, total, monedas separadas y 5.000 movimientos
+- [X] T013 Implementar `MAIN/domain/BalanceCalculator.kt` según "Cálculos" de `data-model.md`
+- [X] T014 [P] Escribir `TEST/domain/MovementValidatorTest.kt` con las reglas de cada tipo, medio por lugar, categoría, contraparte y fecha futura
+- [X] T015 Implementar `MAIN/domain/MovementValidator.kt` con las "Reglas" de `data-model.md` para `Movimiento.fromPlace`, `Movimiento.fromPocket`, `Movimiento.toPlace`, `Movimiento.toPocket`, `Movimiento.method`, `Movimiento.categoryId`, `Movimiento.counterparty`, `Movimiento.occurredAt` y `Movimiento.amountMinor`
+- [X] T016 Crear entidades, DAOs y base en `MAIN/data/db/Entities.kt`, `MAIN/data/db/Daos.kt` y `MAIN/data/db/AppDatabase.kt`, con exportación del esquema a `app/schemas/`
+- [X] T017 Sembrar al crear la base las categorías de FR-013 más "Ajuste" de cada `kind`, con ids fijos (`data-model.md` `Categoría.id`, `Categoría.system`, `Categoría.icon`, `Categoría.color`), en `MAIN/data/db/SeedCategories.kt`, con los iconos y colores de la maqueta
+- [X] T018 Escribir `TEST/data/FinanceRepositoryTest.kt` (Robolectric, base en memoria): semilla, guardar y leer un movimiento, guardar saldos iniciales, rechazar un movimiento inválido y deshacer un alta
+- [X] T019 Implementar `MAIN/data/FinanceRepository.kt` (flujos de movimientos, categorías y saldos iniciales; alta con validación; fija `data-model.md` `Movimiento.id`, `Movimiento.loadMethod`, `Movimiento.createdAt`, `Movimiento.updatedAt`), con el mecanismo "Deshacer" de `data-model.md`, y crearlo en `MAIN/FinanceApp.kt`, registrada en el manifiesto
+- [X] T020 [P] Agregar Plus Jakarta Sans con su licencia OFL en `app/src/main/res/font/` y convertir los iconos de la maqueta en vectores en `app/src/main/res/drawable/`
+- [X] T021 Crear el tema Material 3 solo oscuro, sin color dinámico, en `MAIN/ui/theme/Theme.kt`, con los colores, tipografía, tamaños y radios de "Diseño visual" de `contracts/ui.md`
+- [X] T022 [P] Escribir `TEST/ui/CampoMontoTest.kt`: puntos de miles, coma, dos decimales, punto escrito ignorado y posición del cursor (FR-033)
+- [X] T023 Implementar el campo de monto único en `MAIN/ui/componentes/CampoMonto.kt` con una `VisualTransformation` (decisión 11 de `research.md`); usarlo en todos los montos de la app
+- [X] T024 Crear en `MAIN/ui/componentes/Componentes.kt` las piezas de la maqueta: tarjeta, lista desplegable, círculo de categoría, chips y botón principal
+- [X] T025 Crear la navegación con la barra inferior flotante de la maqueta (Inicio, botón central de carga e Historial, sin "Más") en `MAIN/ui/AppNavigation.kt`, con pantallas vacías, flecha y gesto para volver y un aviso común con "Deshacer" de 10 segundos (FR-025, FR-026), y conectarla en `MAIN/MainActivity.kt`
 
 **Checkpoint**: `.\gradlew.bat testDebugUnitTest` pasa y la app abre con Inicio e Historial.
 
