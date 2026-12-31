@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.Query
 import androidx.room.Update
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -92,6 +93,21 @@ interface DueResolutionDao {
 
     @Query("DELETE FROM due_resolutions WHERE subscriptionId = :subscriptionId")
     suspend fun deleteOf(subscriptionId: String)
+}
+
+@Dao
+interface SavingsGoalDao {
+    @Query("SELECT * FROM savings_goals ORDER BY month")
+    fun observeAll(): Flow<List<SavingsGoalEntity>>
+
+    @Query("SELECT * FROM savings_goals WHERE month = :month")
+    suspend fun get(month: String): SavingsGoalEntity?
+
+    @Upsert
+    suspend fun save(goal: SavingsGoalEntity)
+
+    @Query("DELETE FROM savings_goals WHERE month = :month")
+    suspend fun delete(month: String)
 }
 
 @Dao

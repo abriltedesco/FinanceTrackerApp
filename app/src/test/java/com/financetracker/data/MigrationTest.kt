@@ -36,7 +36,33 @@ class MigrationTest {
             assertEquals("Comida", single("SELECT name FROM categories WHERE id = 'c'"))
             assertEquals("500", single("SELECT amountMinor FROM initial_balances"))
             assertEquals("0", single("SELECT COUNT(*) FROM subscriptions"))
-            assertEquals("0", single("SELECT COUNT(*) FROM due_resolutions"))
+        }
+    }
+
+    @Test
+    fun `la migracion 2 a 3 conserva los datos`() {
+        val name = InstrumentationRegistry.getInstrumentation().targetContext.getDatabasePath("migration.db").path
+        helper.createDatabase(name, 2).use { db ->
+            db.execSQL("INSERT INTO categories VALUES ('c', 'Comida', 'GASTO', 'food', '#FFFFFF', 0, 1)")
+            db.execSQL("INSERT INTO initial_balances VALUES ('EFECTIVO', 'DISPONIBLE', 'ARS', 500, 1)")
+            db.execSQL(
+                "INSERT INTO subscriptions VALUES " +
+                    "('s', 'Internet', 100, 'ARS', 'MENSUAL', 1, NULL, 'c', 'EFECTIVO', 'EFECTIVO', '2026-01-01', 1)",
+            )
+            db.execSQL("INSERT INTO due_resolutions VALUES ('s', '2026-01', 'OMITIDO', NULL, 1)")
+        }
+
+        helper.runMigrationsAndValidate(name, 3, true, AppDatabase.MIGRATION_2_3).use { db ->
+            fun single(sql: String) = db.query(sql).use {
+                it.moveToFirst()
+                it.getString(0)
+            }
+            assertEquals("Comida", single("SELECT name FROM categories WHERE id = 'c'"))
+            assertEquals("500", single("SELECT amountMinor FROM initial_balances"))
+            assertEquals("Internet", single("SELECT name FROM subscriptions WHERE id = 's'"))
+            assertEquals("OMITIDO", single("SELECT status FROM due_resolutions"))
+            assertEquals("0", single("SELECT COUNT(*) FROM savings_goals"))
         }
     }
 }
+

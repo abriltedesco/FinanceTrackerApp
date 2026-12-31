@@ -7,6 +7,7 @@ import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
 import com.financetracker.domain.DueResolution
 import com.financetracker.domain.Frequency
+import com.financetracker.domain.GoalType
 import com.financetracker.domain.InitialBalance
 import com.financetracker.domain.LoadMethod
 import com.financetracker.domain.Method
@@ -15,8 +16,10 @@ import com.financetracker.domain.MovementType
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
 import com.financetracker.domain.Resolution
+import com.financetracker.domain.SavingsGoal
 import com.financetracker.domain.Subscription
 import java.time.LocalDate
+import java.time.YearMonth
 
 @Entity(tableName = "movements")
 data class MovementEntity(
@@ -101,6 +104,18 @@ data class DueResolutionEntity(
 }
 
 fun DueResolution.toEntity() = DueResolutionEntity(subscriptionId, period, status, movementId, updatedAt)
+
+@Entity(tableName = "savings_goals")
+data class SavingsGoalEntity(
+    @PrimaryKey val month: String,
+    val type: GoalType,
+    val value: Long,
+    val updatedAt: Long,
+) {
+    fun toDomain() = SavingsGoal(YearMonth.parse(month), type, value, updatedAt)
+}
+
+fun SavingsGoal.toEntity() = SavingsGoalEntity(month.toString(), type, value, updatedAt)
 
 @Entity(tableName = "initial_balances", primaryKeys = ["place", "pocket", "currency"])
 data class InitialBalanceEntity(

@@ -80,6 +80,12 @@ data class MonthSummary(val incomes: Long, val expenses: Long, val netSavings: L
             each to balances.savings(currency)
         }
 
+        /** Ingresos "Sueldo" del mes, en pesos. */
+        fun salary(movements: List<Movement>, month: YearMonth, zone: ZoneId): Long =
+            inMonth(movements, month, Currency.ARS, zone)
+                .filter { it.categoryId == SystemCategories.INCOME_SALARY }
+                .sumOf { it.amountMinor }
+
         fun of(movements: List<Movement>, month: YearMonth, currency: Currency, zone: ZoneId): MonthSummary {
             val inMonth = inMonth(movements, month, currency, zone)
             fun total(type: MovementType) = inMonth.filter { it.type == type }.sumOf { it.amountMinor }

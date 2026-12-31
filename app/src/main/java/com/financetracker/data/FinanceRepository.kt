@@ -11,6 +11,7 @@ import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.CategoryNameError
 import com.financetracker.domain.CategoryNames
 import com.financetracker.domain.DueResolution
+import com.financetracker.domain.GoalType
 import com.financetracker.domain.InitialBalance
 import com.financetracker.domain.LoadMethod
 import com.financetracker.domain.Money
@@ -18,9 +19,11 @@ import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementError
 import com.financetracker.domain.MovementValidator
 import com.financetracker.domain.Resolution
+import com.financetracker.domain.SavingsGoal
 import com.financetracker.domain.Subscription
 import com.financetracker.domain.SystemCategories
 import java.time.Instant
+import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
@@ -49,6 +52,9 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
 
     val resolutions: Flow<List<DueResolution>> =
         db.dueResolutions().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    val goals: Flow<List<SavingsGoal>> =
+        db.savingsGoals().observeAll().map { rows -> rows.map { it.toDomain() } }
 
     private val mutex = Mutex()
 
@@ -204,6 +210,21 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
         if (previous?.status != Resolution.OMITIDO) return@change false to null
         db.dueResolutions().delete(subscriptionId, period)
         true to { db.dueResolutions().insert(previous) }
+    }
+
+    /** Vale desde el mes actual; los anteriores conservan la suya. Quitarla es guardar `SIN_META`. */
+    suspend fun saveGoal(type: GoalType, value: Long) {
+        require(SavingsGoal.isValid(type, value)) { "Meta inválida" }
+        change {
+            val now = clock()
+            val month = YearMonth.from(Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()))
+            val dao = db.savingsGoals()
+            val previous = dao.get(month.toString())
+            dao.save(SavingsGoal(month, type, value, now).toEntity())
+            Unit to {
+                if (previous == null) dao.delete(month.toString()) else dao.save(previous)
+            }
+        }
     }
 
     private suspend fun requireOwnCategory(id: String): CategoryEntity {

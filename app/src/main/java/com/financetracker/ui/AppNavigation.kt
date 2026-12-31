@@ -64,6 +64,8 @@ import com.financetracker.ui.ajustes.CategoriasViewModel
 import com.financetracker.ui.ajustes.PersonalizarInicioScreen
 import com.financetracker.ui.ajustes.CorregirSaldoScreen
 import com.financetracker.ui.ajustes.CorregirSaldoViewModel
+import com.financetracker.ui.ajustes.MetaAhorroScreen
+import com.financetracker.ui.ajustes.MetaAhorroViewModel
 import com.financetracker.ui.ajustes.SaldosInicialesScreen
 import com.financetracker.ui.ajustes.SaldosInicialesViewModel
 import com.financetracker.ui.ajustes.SuscripcionesScreen
@@ -103,6 +105,9 @@ data object Categorias
 
 @Serializable
 data object Suscripciones
+
+@Serializable
+data object MetaAhorro
 
 @Serializable
 data object PersonalizarInicio
@@ -191,6 +196,7 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         onCurrencyChange = { currency = it },
                         onSettings = { navController.navigate(Ajustes) { launchSingleTop = true } },
                         onHistory = { openTab(Historial) },
+                        onSavingsGoal = { navController.navigate(MetaAhorro) { launchSingleTop = true } },
                     )
                 }
                 composable<Historial> {
@@ -226,6 +232,7 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         onInitialBalances = { navController.navigate(SaldosIniciales) { launchSingleTop = true } },
                         onCategories = { navController.navigate(Categorias) { launchSingleTop = true } },
                         onSubscriptions = { navController.navigate(Suscripciones) { launchSingleTop = true } },
+                        onSavingsGoal = { navController.navigate(MetaAhorro) { launchSingleTop = true } },
                         onCustomizeHome = { navController.navigate(PersonalizarInicio) { launchSingleTop = true } },
                     )
                 }
@@ -234,6 +241,9 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                 }
                 composable<Suscripciones> {
                     SuscripcionesScreen(viewModel { SuscripcionesViewModel(repository) }) { navController.popBackStack() }
+                }
+                composable<MetaAhorro> {
+                    MetaAhorroScreen(viewModel { MetaAhorroViewModel(repository) }) { navController.popBackStack() }
                 }
                 composable<PersonalizarInicio> {
                     PersonalizarInicioScreen(preferences) { navController.popBackStack() }

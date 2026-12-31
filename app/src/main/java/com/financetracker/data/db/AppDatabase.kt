@@ -14,8 +14,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         InitialBalanceEntity::class,
         SubscriptionEntity::class,
         DueResolutionEntity::class,
+        SavingsGoalEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = true,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -29,7 +30,18 @@ abstract class AppDatabase : RoomDatabase() {
 
     abstract fun dueResolutions(): DueResolutionDao
 
+    abstract fun savingsGoals(): SavingsGoalDao
+
     companion object {
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS `savings_goals` (`month` TEXT NOT NULL, `type` TEXT NOT NULL, " +
+                        "`value` INTEGER NOT NULL, `updatedAt` INTEGER NOT NULL, PRIMARY KEY(`month`))",
+                )
+            }
+        }
+
         val MIGRATION_1_2 = object : Migration(1, 2) {
             override fun migrate(db: SupportSQLiteDatabase) {
                 db.execSQL(
@@ -49,7 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun open(context: Context): AppDatabase =
             Room.databaseBuilder(context, AppDatabase::class.java, "finance.db")
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .addCallback(SeedCategories)
                 .build()
 

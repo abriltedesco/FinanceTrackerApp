@@ -16,6 +16,7 @@ import com.financetracker.domain.InitialBalance
 import com.financetracker.domain.Money
 import com.financetracker.domain.Movement
 import com.financetracker.domain.NegativeBalance
+import com.financetracker.domain.SavingsGoal
 import com.financetracker.domain.Subscription
 import java.time.LocalTime
 import java.time.YearMonth
@@ -32,6 +33,7 @@ data class InicioData(
     val categories: Map<String, Category>,
     val subscriptions: List<Subscription>,
     val resolutions: List<DueResolution>,
+    val goals: List<SavingsGoal> = emptyList(),
 )
 
 /** El vencimiento que se está por confirmar, con el monto y la fecha que se pueden cambiar. */
@@ -59,7 +61,8 @@ class InicioViewModel(
     ) { initial, movements, categories, subscriptions, resolutions ->
         val balances = BalanceCalculator.calculate(initial, movements)
         InicioData(balances, initial, movements, categories.associateBy { it.id }, subscriptions, resolutions)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    }.combine(repository.goals) { data, goals -> data.copy(goals = goals) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     var confirmation by mutableStateOf<Confirmation?>(null)
         private set

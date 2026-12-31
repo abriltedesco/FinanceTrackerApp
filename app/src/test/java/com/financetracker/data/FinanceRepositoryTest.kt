@@ -8,6 +8,7 @@ import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
 import com.financetracker.domain.DueResolution
 import com.financetracker.domain.Frequency
+import com.financetracker.domain.GoalType
 import com.financetracker.domain.LoadMethod
 import com.financetracker.domain.Method
 import com.financetracker.domain.Money
@@ -15,10 +16,12 @@ import com.financetracker.domain.MovementError
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
 import com.financetracker.domain.Resolution
+import com.financetracker.domain.SavingsGoal
 import com.financetracker.domain.Subscription
 import com.financetracker.domain.SystemCategories
 import com.financetracker.domain.expense
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -440,6 +443,46 @@ class FinanceRepositoryTest {
 
         assertEquals(listOf(subscription), repository.subscriptions.first())
         assertEquals(before, resolutions())
+    }
+
+    @Test
+    fun `definir, cambiar y quitar la meta se puede deshacer`() = runBlocking {
+        now = today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val month = YearMonth.from(today)
+        suspend fun goals() = repository.goals.first()
+
+        repository.saveGoal(GoalType.MONTO, 100_000)
+        val defined = listOf(SavingsGoal(month, GoalType.MONTO, 100_000, now))
+        assertEquals(defined, goals())
+
+        now += 1_000
+        repository.saveGoal(GoalType.PORCENTAJE, 10)
+        assertEquals(listOf(SavingsGoal(month, GoalType.PORCENTAJE, 10, now)), goals())
+        repository.undo()
+        assertEquals(defined, goals())
+
+        repository.saveGoal(GoalType.SIN_META, 0)
+        assertEquals(listOf(SavingsGoal(month, GoalType.SIN_META, 0, now)), goals())
+        repository.undo()
+        assertEquals(defined, goals())
+
+        repository.saveGoal(GoalType.SIN_META, 0)
+        repository.undo()
+        now += 40L * 24 * 60 * 60 * 1000
+        repository.saveGoal(GoalType.MONTO, 150_000)
+        assertEquals(listOf(100_000L, 150_000L), goals().map { it.value })
+        repository.undo()
+        assertEquals(defined, goals())
+    }
+
+    @Test
+    fun `una meta fuera de rango no se guarda`() {
+        listOf(GoalType.MONTO to 0L, GoalType.PORCENTAJE to 101L, GoalType.PORCENTAJE to 0L, GoalType.SIN_META to 5L)
+            .forEach { (type, value) ->
+                assertThrows(IllegalArgumentException::class.java) {
+                    runBlocking { repository.saveGoal(type, value) }
+                }
+            }
     }
 
     @Test

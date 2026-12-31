@@ -167,4 +167,22 @@
     <string name="aviso_confirmado">%1$s confirmado: %2$s</string>
     <string name="aviso_omitido">%1$s: vencimiento omitido</string>
     <string name="aviso_reabierto">%1$s volvió a pendiente</string>
+    <string name="meta_de_ahorro">Meta de ahorro</string>
+    <string name="meta_ayuda">Cuánto querés ahorrar como mínimo por mes.</string>
+    <string name="meta_explicacion">Vale desde este mes. Los meses anteriores conservan la suya.</string>
+    <string name="monto_fijo">Monto fijo</string>
+    <string name="porcentaje_sueldo">Porcentaje del sueldo</string>
+    <string name="porcentaje">Porcentaje</string>
+    <string name="error_porcentaje">Tiene que ser entre 1 y 100.</string>
+    <string name="quitar_meta">Quitar meta</string>
+    <string name="aviso_meta_guardada">Meta guardada</string>
+    <string name="aviso_meta_quitada">Meta quitada</string>
+    <string name="definir_meta">Definir meta</string>
+    <string name="sin_meta_mes">Sin meta en %1$s.</string>
+    <string name="meta_mes">Meta de %1$s: %2$s</string>
+    <string name="meta_sin_calcular">Meta de %1$s sin calcular: todavía no hay ingresos \"Sueldo\".</string>
+    <string name="meta_no_cumplida">No cumplida · faltan %1$s</string>
+    <string name="meta_cumplida">Cumplida</string>
+    <string name="meta_superada">Superada por %1$s</string>
+    <string name="meta_barra">Avance de la meta de ahorro</string>
 </resources>

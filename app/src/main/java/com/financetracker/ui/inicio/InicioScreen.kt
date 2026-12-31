@@ -44,6 +44,7 @@ import com.financetracker.domain.MonthSummary
 import com.financetracker.domain.Movement
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
+import com.financetracker.domain.SavingsGoal
 import com.financetracker.domain.Widget
 import com.financetracker.ui.componentes.ListaDesplegable
 import com.financetracker.ui.componentes.Tarjeta
@@ -67,6 +68,7 @@ fun InicioScreen(
     onCurrencyChange: (Currency) -> Unit,
     onSettings: () -> Unit,
     onHistory: () -> Unit,
+    onSavingsGoal: () -> Unit,
 ) {
     val state by viewModel.data.collectAsStateWithLifecycle()
     var today by remember { mutableStateOf(LocalDate.now()) }
@@ -126,7 +128,19 @@ fun InicioScreen(
             cash = amount(balances.of(Place.EFECTIVO, Pocket.AHORRO, currency)),
             mercadoPago = amount(balances.of(Place.MERCADO_PAGO, Pocket.AHORRO, currency)),
             grandTotal = amount(balances.total(currency)),
-        )
+        ) {
+            if (currency == Currency.ARS) {
+                MetaDelMes(
+                    goal = remember(data.goals, data.movements, month) {
+                        SavingsGoal.evaluate(data.goals, data.movements, month, zone)
+                    },
+                    month = monthName.format(month),
+                    current = month == currentMonth,
+                    amount = amount,
+                    onDefine = onSavingsGoal,
+                )
+            }
+        }
 
         Pendientes(
             viewModel,
@@ -252,7 +266,13 @@ private fun SubTarjeta(
 }
 
 @Composable
-private fun TarjetaAhorro(total: String, cash: String, mercadoPago: String, grandTotal: String) {
+private fun TarjetaAhorro(
+    total: String,
+    cash: String,
+    mercadoPago: String,
+    grandTotal: String,
+    goal: @Composable () -> Unit,
+) {
     var expanded by rememberSaveable { mutableStateOf(true) }
     Tarjeta {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -266,6 +286,7 @@ private fun TarjetaAhorro(total: String, cash: String, mercadoPago: String, gran
                 )
             }
         }
+        goal()
         if (expanded) {
             Fila(stringResource(R.string.efectivo), cash)
             Fila(stringResource(R.string.mercado_pago), mercadoPago)

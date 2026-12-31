@@ -181,12 +181,12 @@ de un mes anterior.
 
 **Depende de**: US2 (ahorro neto), US3 (menú de ajustes) y US4 (selector de mes).
 
-- [ ] T068 [P] [US7] Escribir `TEST/domain/SavingsGoalTest.kt`: monto, porcentaje de "Sueldo", sin sueldo, sin meta, tres estados, ahorro negativo y cambios que no alteran meses anteriores
-- [ ] T069 [US7] Agregar a `TEST/data/FinanceRepositoryTest.kt` definir, cambiar, quitar y deshacer la meta
-- [ ] T070 [US7] Implementar `MAIN/domain/SavingsGoal.kt` con `data-model.md` `Meta de ahorro.month`, `Meta de ahorro.type`, `Meta de ahorro.value`, `Meta de ahorro.updatedAt` y "Meta del mes" de "Cálculos"
-- [ ] T071 [US7] Escribir primero en `TEST/data/MigrationTest.kt` la prueba de la migración 2→3 (se conservan los datos) y después agregar la tabla y la migración en `MAIN/data/db/Entities.kt`, `MAIN/data/db/Daos.kt` y `MAIN/data/db/AppDatabase.kt`, y guardar la meta con "Deshacer" en `MAIN/data/FinanceRepository.kt`
-- [ ] T072 [US7] Crear "Meta de ahorro" en `MAIN/ui/ajustes/MetaAhorroScreen.kt` y `MAIN/ui/ajustes/MetaAhorroViewModel.kt` y enlazarla desde `MAIN/ui/ajustes/AjustesScreen.kt`, con volver o descartar (FR-025)
-- [ ] T073 [US7] Agregar en la tarjeta Ahorro de `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt` la barra, el mes, el estado y lo que falta o sobra (solo en pesos), "sin calcular" si es porcentaje y no hay ingresos "Sueldo", o "Definir meta", y validar User Story 7 en el teléfono
+- [X] T068 [P] [US7] Escribir `TEST/domain/SavingsGoalTest.kt`: monto, porcentaje de "Sueldo", sin sueldo, sin meta, tres estados, ahorro negativo y cambios que no alteran meses anteriores
+- [X] T069 [US7] Agregar a `TEST/data/FinanceRepositoryTest.kt` definir, cambiar, quitar y deshacer la meta
+- [X] T070 [US7] Implementar `MAIN/domain/SavingsGoal.kt` con `data-model.md` `Meta de ahorro.month`, `Meta de ahorro.type`, `Meta de ahorro.value`, `Meta de ahorro.updatedAt` y "Meta del mes" de "Cálculos"
+- [X] T071 [US7] Escribir primero en `TEST/data/MigrationTest.kt` la prueba de la migración 2→3 (se conservan los datos) y después agregar la tabla y la migración en `MAIN/data/db/Entities.kt`, `MAIN/data/db/Daos.kt` y `MAIN/data/db/AppDatabase.kt`, y guardar la meta con "Deshacer" en `MAIN/data/FinanceRepository.kt`
+- [X] T072 [US7] Crear "Meta de ahorro" en `MAIN/ui/ajustes/MetaAhorroScreen.kt` y `MAIN/ui/ajustes/MetaAhorroViewModel.kt` y enlazarla desde `MAIN/ui/ajustes/AjustesScreen.kt`, con volver o descartar (FR-025)
+- [X] T073 [US7] Agregar en la tarjeta Ahorro de `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt` la barra, el mes, el estado y lo que falta o sobra (solo en pesos), "sin calcular" si es porcentaje y no hay ingresos "Sueldo", o "Definir meta", y validar User Story 7 en el teléfono
 
 **Checkpoint**: la meta funciona.
 
