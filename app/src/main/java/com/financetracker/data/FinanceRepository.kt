@@ -10,13 +10,18 @@ import com.financetracker.domain.Category
 import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.CategoryNameError
 import com.financetracker.domain.CategoryNames
+import com.financetracker.domain.DueResolution
 import com.financetracker.domain.InitialBalance
 import com.financetracker.domain.LoadMethod
 import com.financetracker.domain.Money
 import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementError
 import com.financetracker.domain.MovementValidator
+import com.financetracker.domain.Resolution
+import com.financetracker.domain.Subscription
 import com.financetracker.domain.SystemCategories
+import java.time.Instant
+import java.time.ZoneId
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -38,6 +43,12 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
 
     val initialBalances: Flow<List<InitialBalance>> =
         db.initialBalances().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    val subscriptions: Flow<List<Subscription>> =
+        db.subscriptions().observeAll().map { rows -> rows.map { it.toDomain() } }
+
+    val resolutions: Flow<List<DueResolution>> =
+        db.dueResolutions().observeAll().map { rows -> rows.map { it.toDomain() } }
 
     private val mutex = Mutex()
 
@@ -109,13 +120,90 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
         val now = clock()
         val moved = db.movements().byCategory(id)
         moved.forEach { db.movements().update(it.copy(categoryId = others, updatedAt = now)) }
+        val subscriptions = db.subscriptions().byCategory(id)
+        subscriptions.forEach { db.subscriptions().update(it.copy(categoryId = others, updatedAt = now)) }
         val rowId = db.categories().rowId(id)
         db.categories().delete(id)
         Unit to {
             db.categories().insert(previous)
             db.categories().setRowId(id, rowId)
             moved.forEach { db.movements().update(it) }
+            subscriptions.forEach { db.subscriptions().update(it) }
         }
+    }
+
+    /** Crea la suscripción si no tiene `id`; si no, la actualiza. `startDate` la decide el repositorio. */
+    suspend fun saveSubscription(subscription: Subscription): Subscription = change {
+        val previous = subscription.id.takeIf { it.isNotEmpty() }?.let {
+            requireNotNull(db.subscriptions().get(it)) { "No existe la suscripción" }.toDomain()
+        }
+        val now = clock()
+        val today = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault()).toLocalDate()
+        val saved = subscription.copy(
+            id = previous?.id ?: UUID.randomUUID().toString(),
+            name = subscription.name.trim(),
+            startDate = if (previous?.frequency == subscription.frequency) previous.startDate else today,
+            updatedAt = now,
+        )
+        require(saved.isValid(db.categories().getAll().map { it.toDomain() })) { "Suscripción inválida" }
+        if (previous == null) {
+            db.subscriptions().insert(saved.toEntity())
+            saved to { db.subscriptions().delete(saved.id) }
+        } else {
+            db.subscriptions().update(saved.toEntity())
+            saved to { db.subscriptions().update(previous.toEntity()) }
+        }
+    }
+
+    /** Sus gastos ya confirmados se conservan. */
+    suspend fun deleteSubscription(id: String): Unit = change {
+        val previous = requireNotNull(db.subscriptions().get(id)) { "No existe la suscripción" }
+        val resolved = db.dueResolutions().of(id)
+        db.dueResolutions().deleteOf(id)
+        db.subscriptions().delete(id)
+        Unit to {
+            db.subscriptions().insert(previous)
+            resolved.forEach { db.dueResolutions().insert(it) }
+        }
+    }
+
+    /** Registra el gasto del vencimiento. Devuelve `null` si ya no estaba pendiente. */
+    suspend fun confirmDue(subscriptionId: String, period: String, amountMinor: Long, occurredAt: Long): Movement? =
+        change {
+            val subscription = db.subscriptions().get(subscriptionId)?.toDomain()
+            if (subscription == null || db.dueResolutions().get(subscriptionId, period) != null) {
+                return@change null to null
+            }
+            val now = clock()
+            val movement = subscription.expense(period, amountMinor, occurredAt).copy(createdAt = now, updatedAt = now)
+            requireValid(movement, now)
+            db.movements().insert(movement.toEntity())
+            db.dueResolutions().insert(
+                DueResolution(subscriptionId, period, Resolution.CONFIRMADO, movement.id, now).toEntity(),
+            )
+            movement to {
+                db.movements().delete(movement.id)
+                db.dueResolutions().delete(subscriptionId, period)
+            }
+        }
+
+    /** Omite el vencimiento. Devuelve `false` si ya no estaba pendiente. */
+    suspend fun skipDue(subscriptionId: String, period: String): Boolean = change {
+        if (db.subscriptions().get(subscriptionId) == null || db.dueResolutions().get(subscriptionId, period) != null) {
+            return@change false to null
+        }
+        db.dueResolutions().insert(
+            DueResolution(subscriptionId, period, Resolution.OMITIDO, updatedAt = clock()).toEntity(),
+        )
+        true to { db.dueResolutions().delete(subscriptionId, period) }
+    }
+
+    /** Vuelve a pendiente un vencimiento omitido. Devuelve `false` si no lo estaba. */
+    suspend fun reopenDue(subscriptionId: String, period: String): Boolean = change {
+        val previous = db.dueResolutions().get(subscriptionId, period)
+        if (previous?.status != Resolution.OMITIDO) return@change false to null
+        db.dueResolutions().delete(subscriptionId, period)
+        true to { db.dueResolutions().insert(previous) }
     }
 
     private suspend fun requireOwnCategory(id: String): CategoryEntity {
@@ -171,9 +259,10 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
         true
     }
 
-    private suspend fun <T> change(block: suspend () -> Pair<T, suspend () -> Unit>): T = mutex.withLock {
+    // Sin `restore` no hubo cambio, y "Deshacer" sigue apuntando al anterior.
+    private suspend fun <T> change(block: suspend () -> Pair<T, (suspend () -> Unit)?>): T = mutex.withLock {
         val (result, restore) = db.withTransaction { block() }
-        lastUndo = restore
+        if (restore != null) lastUndo = restore
         result
     }
 }

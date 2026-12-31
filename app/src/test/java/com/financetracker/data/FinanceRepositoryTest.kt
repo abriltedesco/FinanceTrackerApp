@@ -6,13 +6,20 @@ import com.financetracker.domain.Account
 import com.financetracker.domain.BalanceCalculator
 import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
+import com.financetracker.domain.DueResolution
+import com.financetracker.domain.Frequency
 import com.financetracker.domain.LoadMethod
+import com.financetracker.domain.Method
 import com.financetracker.domain.Money
 import com.financetracker.domain.MovementError
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
+import com.financetracker.domain.Resolution
+import com.financetracker.domain.Subscription
 import com.financetracker.domain.SystemCategories
 import com.financetracker.domain.expense
+import java.time.LocalDate
+import java.time.ZoneId
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -297,5 +304,159 @@ class FinanceRepositoryTest {
 
         assertEquals(pets, category(pets.id))
         assertEquals(setOf(saved, other), repository.movements.first().toSet())
+    }
+
+    private val today = LocalDate.parse("2026-12-15")
+
+    private suspend fun addInternet(categoryId: String = "gasto-servicios"): Subscription {
+        now = today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        return repository.saveSubscription(
+            Subscription(
+                name = "Internet",
+                amountMinor = 500_000,
+                currency = Currency.ARS,
+                frequency = Frequency.MENSUAL,
+                dueDay = 15,
+                categoryId = categoryId,
+                place = Place.MERCADO_PAGO,
+                method = Method.TRANSFERENCIA,
+                startDate = LocalDate.MIN,
+            ),
+        )
+    }
+
+    private suspend fun resolutions() = repository.resolutions.first()
+
+    @Test
+    fun `una suscripcion nueva empieza hoy y no crea ningun gasto`() = runBlocking {
+        val saved = addInternet()
+
+        assertEquals(today, saved.startDate)
+        assertEquals(listOf(saved), repository.subscriptions.first())
+        assertTrue(repository.movements.first().isEmpty())
+
+        repository.undo()
+
+        assertTrue(repository.subscriptions.first().isEmpty())
+    }
+
+    @Test
+    fun `solo cambiar la frecuencia mueve startDate`() = runBlocking {
+        val saved = addInternet()
+        now += 40L * 24 * 60 * 60 * 1000
+
+        val renamed = repository.saveSubscription(saved.copy(name = "Fibra"))
+        assertEquals(today, renamed.startDate)
+
+        val annual = repository.saveSubscription(renamed.copy(frequency = Frequency.ANUAL, dueMonth = 3))
+        assertEquals(today.plusDays(40), annual.startDate)
+
+        repository.undo()
+
+        assertEquals(listOf(renamed), repository.subscriptions.first())
+    }
+
+    @Test
+    fun `rechaza una suscripcion invalida`() = runBlocking {
+        val saved = addInternet()
+        listOf(
+            saved.copy(name = " "),
+            saved.copy(amountMinor = 0),
+            saved.copy(dueDay = 32),
+            saved.copy(frequency = Frequency.ANUAL),
+            saved.copy(categoryId = SystemCategories.EXPENSE_ADJUSTMENT),
+            saved.copy(categoryId = SystemCategories.INCOME_SALARY),
+            saved.copy(method = Method.EFECTIVO),
+        ).forEach {
+            assertThrows(IllegalArgumentException::class.java) { runBlocking { repository.saveSubscription(it) } }
+        }
+        assertEquals(listOf(saved), repository.subscriptions.first())
+    }
+
+    @Test
+    fun `confirmar crea el gasto una sola vez y se puede deshacer`() = runBlocking {
+        val subscription = addInternet()
+
+        val movement = repository.confirmDue(subscription.id, "2026-12", 550_000, now)!!
+
+        assertEquals("sub-${subscription.id}-2026-12", movement.id)
+        assertEquals(LoadMethod.SUSCRIPCION, movement.loadMethod)
+        assertEquals(mercadoPago, movement.origin)
+        assertEquals(550_000L, movement.amountMinor)
+        assertEquals("gasto-servicios", movement.categoryId)
+        assertEquals("Internet", movement.counterparty)
+        assertEquals(listOf(movement), repository.movements.first())
+        assertEquals(
+            listOf(DueResolution(subscription.id, "2026-12", Resolution.CONFIRMADO, movement.id, now)),
+            resolutions(),
+        )
+        // Repetirlo no hace nada y no pisa el "Deshacer".
+        assertEquals(null, repository.confirmDue(subscription.id, "2026-12", 1, now))
+
+        repository.undo()
+
+        assertTrue(repository.movements.first().isEmpty())
+        assertTrue(resolutions().isEmpty())
+    }
+
+    @Test
+    fun `omitir y volver a pendiente no crean gastos y se pueden deshacer`() = runBlocking {
+        val subscription = addInternet()
+
+        assertTrue(repository.skipDue(subscription.id, "2026-12"))
+        val omitted = resolutions()
+        assertEquals(listOf(DueResolution(subscription.id, "2026-12", Resolution.OMITIDO, null, now)), omitted)
+
+        assertTrue(repository.reopenDue(subscription.id, "2026-12"))
+        assertTrue(resolutions().isEmpty())
+
+        repository.undo()
+        assertEquals(omitted, resolutions())
+        assertTrue(repository.movements.first().isEmpty())
+    }
+
+    @Test
+    fun `un vencimiento confirmado no vuelve a pendiente`() = runBlocking {
+        val subscription = addInternet()
+        repository.confirmDue(subscription.id, "2026-12", 500_000, now)
+
+        assertFalse(repository.reopenDue(subscription.id, "2026-12"))
+        assertEquals(1, resolutions().size)
+    }
+
+    @Test
+    fun `eliminar una suscripcion borra sus resoluciones, conserva los gastos y se puede deshacer`() = runBlocking {
+        val subscription = addInternet()
+        val movement = repository.confirmDue(subscription.id, "2026-12", 500_000, now)!!
+        val before = resolutions()
+
+        repository.deleteSubscription(subscription.id)
+
+        assertTrue(repository.subscriptions.first().isEmpty())
+        assertTrue(resolutions().isEmpty())
+        assertEquals(listOf(movement), repository.movements.first())
+
+        repository.undo()
+
+        assertEquals(listOf(subscription), repository.subscriptions.first())
+        assertEquals(before, resolutions())
+    }
+
+    @Test
+    fun `eliminar una categoria pasa sus suscripciones a Otros y se puede deshacer`() = runBlocking {
+        val pets = addPets()
+        val subscription = addInternet(pets.id)
+        now += 1_000
+
+        repository.deleteCategory(pets.id)
+
+        assertEquals(
+            listOf(subscription.copy(categoryId = SystemCategories.EXPENSE_OTHERS, updatedAt = now)),
+            repository.subscriptions.first(),
+        )
+
+        repository.undo()
+
+        assertEquals(listOf(subscription), repository.subscriptions.first())
     }
 }

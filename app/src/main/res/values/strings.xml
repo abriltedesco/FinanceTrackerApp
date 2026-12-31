@@ -138,4 +138,33 @@
     <string name="mayor_dia">Mayor: día %1$d</string>
     <string name="sin_datos">Sin datos.</string>
     <string name="sin_gastos">Sin gastos.</string>
+
+    <string name="suscripciones">Suscripciones y gastos fijos</string>
+    <string name="suscripciones_ayuda">Lo que se paga todos los meses o años.</string>
+    <string name="nueva_suscripcion">Nueva suscripción</string>
+    <string name="editar_suscripcion">Editar suscripción</string>
+    <string name="sin_suscripciones">Todavía no cargaste ninguna.</string>
+    <string name="total_mensual">Total por mes</string>
+    <string name="total_anual">Total por año</string>
+    <string name="cada_mes">Mensual · día %1$d</string>
+    <string name="cada_anio">Anual · %1$d de %2$s</string>
+    <string name="frecuencia">Frecuencia</string>
+    <string name="mensual">Mensual</string>
+    <string name="anual">Anual</string>
+    <string name="dia_de_cobro">Día de cobro</string>
+    <string name="eliminar_suscripcion_titulo">¿Eliminar suscripción?</string>
+    <string name="eliminar_suscripcion_texto">Los gastos ya confirmados se conservan.</string>
+    <string name="cambiar_frecuencia_titulo">¿Cambiar la frecuencia?</string>
+    <string name="cambiar_frecuencia_texto">Los pendientes atrasados se van a descartar.</string>
+    <string name="omitidos">Vencimientos omitidos</string>
+    <string name="volver_a_pendiente">Volver a pendiente</string>
+    <string name="pendientes">Pendientes</string>
+    <string name="confirmar">Confirmar</string>
+    <string name="omitir">Omitir</string>
+    <string name="aviso_suscripcion_creada">Suscripción creada: %1$s</string>
+    <string name="aviso_suscripcion_actualizada">Suscripción actualizada: %1$s</string>
+    <string name="aviso_suscripcion_eliminada">Suscripción eliminada: %1$s</string>
+    <string name="aviso_confirmado">%1$s confirmado: %2$s</string>
+    <string name="aviso_omitido">%1$s: vencimiento omitido</string>
+    <string name="aviso_reabierto">%1$s volvió a pendiente</string>
 </resources>

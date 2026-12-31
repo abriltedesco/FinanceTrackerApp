@@ -25,6 +25,9 @@ import com.financetracker.domain.Money
 import com.financetracker.domain.NegativeBalance
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 @Composable
 fun Encabezado(
@@ -90,6 +93,13 @@ fun DialogoDescartar(onDiscard: () -> Unit, onKeep: () -> Unit) {
         onCancel = onKeep,
     )
 }
+
+private val dayFormat = DateTimeFormatter.ofPattern("d 'de' MMMM", Locale.forLanguageTag("es-AR"))
+private val dayWithYearFormat = DateTimeFormatter.ofPattern("d 'de' MMMM 'de' yyyy", Locale.forLanguageTag("es-AR"))
+
+/** El año se aclara solo si no es el actual. */
+fun textoFecha(date: LocalDate): String =
+    (if (date.year == LocalDate.now().year) dayFormat else dayWithYearFormat).format(date)
 
 @Composable
 fun nombreMoneda(currency: Currency): String = stringResource(

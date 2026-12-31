@@ -32,6 +32,7 @@ fun AjustesScreen(
     onFixBalance: () -> Unit,
     onInitialBalances: () -> Unit,
     onCategories: () -> Unit,
+    onSubscriptions: () -> Unit,
     onCustomizeHome: () -> Unit,
 ) {
     Column(Modifier.fillMaxSize()) {
@@ -43,6 +44,7 @@ fun AjustesScreen(
             Opcion(R.drawable.ic_wallet, R.string.corregir_saldos, R.string.corregir_saldos_ayuda, onFixBalance)
             Opcion(R.drawable.ic_money, R.string.saldos_iniciales, R.string.saldos_iniciales_ayuda, onInitialBalances)
             Opcion(R.drawable.ic_tag, R.string.categorias, R.string.categorias_ayuda, onCategories)
+            Opcion(R.drawable.ic_calendar, R.string.suscripciones, R.string.suscripciones_ayuda, onSubscriptions)
             Opcion(R.drawable.ic_pie, R.string.personalizar_inicio, R.string.personalizar_inicio_ayuda, onCustomizeHome)
         }
     }

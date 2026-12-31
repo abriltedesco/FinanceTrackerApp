@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.financetracker.R
 import com.financetracker.domain.Currency
+import com.financetracker.domain.DueDates
 import com.financetracker.domain.Money
 import com.financetracker.domain.MonthSummary
 import com.financetracker.domain.Movement
@@ -125,6 +126,13 @@ fun InicioScreen(
             cash = amount(balances.of(Place.EFECTIVO, Pocket.AHORRO, currency)),
             mercadoPago = amount(balances.of(Place.MERCADO_PAGO, Pocket.AHORRO, currency)),
             grandTotal = amount(balances.total(currency)),
+        )
+
+        Pendientes(
+            viewModel,
+            remember(data.subscriptions, data.resolutions, today) {
+                DueDates.pending(data.subscriptions, data.resolutions, today)
+            },
         )
 
         SelectorMes(data.movements, month, currentMonth) {

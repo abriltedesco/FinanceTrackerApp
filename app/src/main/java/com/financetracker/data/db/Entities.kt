@@ -5,6 +5,8 @@ import androidx.room.PrimaryKey
 import com.financetracker.domain.Category
 import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
+import com.financetracker.domain.DueResolution
+import com.financetracker.domain.Frequency
 import com.financetracker.domain.InitialBalance
 import com.financetracker.domain.LoadMethod
 import com.financetracker.domain.Method
@@ -12,6 +14,9 @@ import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementType
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
+import com.financetracker.domain.Resolution
+import com.financetracker.domain.Subscription
+import java.time.LocalDate
 
 @Entity(tableName = "movements")
 data class MovementEntity(
@@ -57,6 +62,45 @@ data class CategoryEntity(
 }
 
 fun Category.toEntity() = CategoryEntity(id, name, kind, icon, color, system, updatedAt)
+
+@Entity(tableName = "subscriptions")
+data class SubscriptionEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val amountMinor: Long,
+    val currency: Currency,
+    val frequency: Frequency,
+    val dueDay: Int,
+    val dueMonth: Int?,
+    val categoryId: String,
+    val place: Place,
+    val method: Method,
+    val startDate: String,
+    val updatedAt: Long,
+) {
+    fun toDomain() = Subscription(
+        id, name, amountMinor, currency, frequency, dueDay, dueMonth, categoryId, place, method,
+        LocalDate.parse(startDate), updatedAt,
+    )
+}
+
+fun Subscription.toEntity() = SubscriptionEntity(
+    id, name, amountMinor, currency, frequency, dueDay, dueMonth, categoryId, place, method,
+    startDate.toString(), updatedAt,
+)
+
+@Entity(tableName = "due_resolutions", primaryKeys = ["subscriptionId", "period"])
+data class DueResolutionEntity(
+    val subscriptionId: String,
+    val period: String,
+    val status: Resolution,
+    val movementId: String?,
+    val updatedAt: Long,
+) {
+    fun toDomain() = DueResolution(subscriptionId, period, status, movementId, updatedAt)
+}
+
+fun DueResolution.toEntity() = DueResolutionEntity(subscriptionId, period, status, movementId, updatedAt)
 
 @Entity(tableName = "initial_balances", primaryKeys = ["place", "pocket", "currency"])
 data class InitialBalanceEntity(

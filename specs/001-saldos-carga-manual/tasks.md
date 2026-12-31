@@ -160,14 +160,14 @@ de un mes anterior.
 
 **Depende de**: US1, US3 (menú de ajustes) y US4 (categorías).
 
-- [ ] T060 [P] [US6] Escribir `TEST/domain/DueDatesTest.kt`: mensual y anual, día 31 y 29 de febrero, varios períodos atrasados, resueltos, cambio de frecuencia y vuelta a pendiente
-- [ ] T061 [US6] Agregar a `TEST/data/FinanceRepositoryTest.kt` confirmar, omitir, volver a pendiente, eliminar la suscripción, reasignar su categoría a "Otros" y deshacer
-- [ ] T062 [US6] Definir en `MAIN/domain/Subscription.kt` con `data-model.md` `Suscripción.id`, `Suscripción.name`, `Suscripción.amountMinor`, `Suscripción.currency`, `Suscripción.frequency`, `Suscripción.dueDay`, `Suscripción.dueMonth`, `Suscripción.categoryId`, `Suscripción.place`, `Suscripción.method`, `Suscripción.startDate` y `Suscripción.updatedAt`, y la resolución con `Resolución de vencimiento.subscriptionId`, `Resolución de vencimiento.period`, `Resolución de vencimiento.status`, `Resolución de vencimiento.movementId` y `Resolución de vencimiento.updatedAt`
-- [ ] T063 [US6] Implementar los pendientes en `MAIN/domain/DueDates.kt` según "Resolución de vencimiento" de `data-model.md`
-- [ ] T064 [US6] Escribir primero en `TEST/data/MigrationTest.kt` la prueba de la migración 1→2 (se conservan movimientos, categorías y saldos) y después agregar las tablas, DAOs y la migración de base 1→2 en `MAIN/data/db/Entities.kt`, `MAIN/data/db/Daos.kt` y `MAIN/data/db/AppDatabase.kt`
-- [ ] T065 [US6] Implementar en `MAIN/data/FinanceRepository.kt` crear, editar, eliminar, confirmar, omitir y volver a pendiente, y la reasignación de categoría, todo con "Deshacer"
-- [ ] T066 [US6] Crear "Suscripciones y gastos fijos" en `MAIN/ui/ajustes/SuscripcionesScreen.kt` y `MAIN/ui/ajustes/SuscripcionesViewModel.kt` y enlazarla desde `MAIN/ui/ajustes/AjustesScreen.kt`, con los omitidos y "Volver a pendiente", la confirmación al cambiar la frecuencia con atrasados, y volver o descartar (FR-025)
-- [ ] T067 [US6] Mostrar "Pendientes" bajo la tarjeta Ahorro en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`, de ambas monedas, con Confirmar (monto y fecha editables, avisos de saldo) y Omitir, y validar User Story 6 en el teléfono
+- [X] T060 [P] [US6] Escribir `TEST/domain/DueDatesTest.kt`: mensual y anual, día 31 y 29 de febrero, varios períodos atrasados, resueltos, cambio de frecuencia y vuelta a pendiente
+- [X] T061 [US6] Agregar a `TEST/data/FinanceRepositoryTest.kt` confirmar, omitir, volver a pendiente, eliminar la suscripción, reasignar su categoría a "Otros" y deshacer
+- [X] T062 [US6] Definir en `MAIN/domain/Subscription.kt` con `data-model.md` `Suscripción.id`, `Suscripción.name`, `Suscripción.amountMinor`, `Suscripción.currency`, `Suscripción.frequency`, `Suscripción.dueDay`, `Suscripción.dueMonth`, `Suscripción.categoryId`, `Suscripción.place`, `Suscripción.method`, `Suscripción.startDate` y `Suscripción.updatedAt`, y la resolución con `Resolución de vencimiento.subscriptionId`, `Resolución de vencimiento.period`, `Resolución de vencimiento.status`, `Resolución de vencimiento.movementId` y `Resolución de vencimiento.updatedAt`
+- [X] T063 [US6] Implementar los pendientes en `MAIN/domain/DueDates.kt` según "Resolución de vencimiento" de `data-model.md`
+- [X] T064 [US6] Escribir primero en `TEST/data/MigrationTest.kt` la prueba de la migración 1→2 (se conservan movimientos, categorías y saldos) y después agregar las tablas, DAOs y la migración de base 1→2 en `MAIN/data/db/Entities.kt`, `MAIN/data/db/Daos.kt` y `MAIN/data/db/AppDatabase.kt`
+- [X] T065 [US6] Implementar en `MAIN/data/FinanceRepository.kt` crear, editar, eliminar, confirmar, omitir y volver a pendiente, y la reasignación de categoría, todo con "Deshacer"
+- [X] T066 [US6] Crear "Suscripciones y gastos fijos" en `MAIN/ui/ajustes/SuscripcionesScreen.kt` y `MAIN/ui/ajustes/SuscripcionesViewModel.kt` y enlazarla desde `MAIN/ui/ajustes/AjustesScreen.kt`, con los omitidos y "Volver a pendiente", la confirmación al cambiar la frecuencia con atrasados, y volver o descartar (FR-025)
+- [X] T067 [US6] Mostrar "Pendientes" bajo la tarjeta Ahorro en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`, de ambas monedas, con Confirmar (monto y fecha editables, avisos de saldo) y Omitir, y validar User Story 6 en el teléfono
 
 **Checkpoint**: las suscripciones funcionan.
 

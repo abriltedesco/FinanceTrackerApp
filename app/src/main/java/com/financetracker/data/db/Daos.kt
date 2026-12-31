@@ -53,6 +53,48 @@ interface CategoryDao {
 }
 
 @Dao
+interface SubscriptionDao {
+    @Query("SELECT * FROM subscriptions ORDER BY name COLLATE NOCASE, id")
+    fun observeAll(): Flow<List<SubscriptionEntity>>
+
+    @Query("SELECT * FROM subscriptions WHERE id = :id")
+    suspend fun get(id: String): SubscriptionEntity?
+
+    @Query("SELECT * FROM subscriptions WHERE categoryId = :categoryId")
+    suspend fun byCategory(categoryId: String): List<SubscriptionEntity>
+
+    @Insert
+    suspend fun insert(subscription: SubscriptionEntity)
+
+    @Update
+    suspend fun update(subscription: SubscriptionEntity)
+
+    @Query("DELETE FROM subscriptions WHERE id = :id")
+    suspend fun delete(id: String)
+}
+
+@Dao
+interface DueResolutionDao {
+    @Query("SELECT * FROM due_resolutions")
+    fun observeAll(): Flow<List<DueResolutionEntity>>
+
+    @Query("SELECT * FROM due_resolutions WHERE subscriptionId = :subscriptionId AND period = :period")
+    suspend fun get(subscriptionId: String, period: String): DueResolutionEntity?
+
+    @Query("SELECT * FROM due_resolutions WHERE subscriptionId = :subscriptionId")
+    suspend fun of(subscriptionId: String): List<DueResolutionEntity>
+
+    @Insert
+    suspend fun insert(resolution: DueResolutionEntity)
+
+    @Query("DELETE FROM due_resolutions WHERE subscriptionId = :subscriptionId AND period = :period")
+    suspend fun delete(subscriptionId: String, period: String)
+
+    @Query("DELETE FROM due_resolutions WHERE subscriptionId = :subscriptionId")
+    suspend fun deleteOf(subscriptionId: String)
+}
+
+@Dao
 interface InitialBalanceDao {
     @Query("SELECT * FROM initial_balances")
     fun observeAll(): Flow<List<InitialBalanceEntity>>

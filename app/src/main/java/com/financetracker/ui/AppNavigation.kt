@@ -66,6 +66,8 @@ import com.financetracker.ui.ajustes.CorregirSaldoScreen
 import com.financetracker.ui.ajustes.CorregirSaldoViewModel
 import com.financetracker.ui.ajustes.SaldosInicialesScreen
 import com.financetracker.ui.ajustes.SaldosInicialesViewModel
+import com.financetracker.ui.ajustes.SuscripcionesScreen
+import com.financetracker.ui.ajustes.SuscripcionesViewModel
 import com.financetracker.ui.carga.CargaScreen
 import com.financetracker.ui.carga.CargaViewModel
 import com.financetracker.ui.historial.HistorialScreen
@@ -98,6 +100,9 @@ data object SaldosIniciales
 
 @Serializable
 data object Categorias
+
+@Serializable
+data object Suscripciones
 
 @Serializable
 data object PersonalizarInicio
@@ -220,11 +225,15 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         onFixBalance = { navController.navigate(CorregirSaldos) { launchSingleTop = true } },
                         onInitialBalances = { navController.navigate(SaldosIniciales) { launchSingleTop = true } },
                         onCategories = { navController.navigate(Categorias) { launchSingleTop = true } },
+                        onSubscriptions = { navController.navigate(Suscripciones) { launchSingleTop = true } },
                         onCustomizeHome = { navController.navigate(PersonalizarInicio) { launchSingleTop = true } },
                     )
                 }
                 composable<Categorias> {
                     CategoriasScreen(viewModel { CategoriasViewModel(repository) }) { navController.popBackStack() }
+                }
+                composable<Suscripciones> {
+                    SuscripcionesScreen(viewModel { SuscripcionesViewModel(repository) }) { navController.popBackStack() }
                 }
                 composable<PersonalizarInicio> {
                     PersonalizarInicioScreen(preferences) { navController.popBackStack() }
