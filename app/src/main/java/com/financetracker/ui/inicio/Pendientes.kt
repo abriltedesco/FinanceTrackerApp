@@ -101,8 +101,10 @@ private fun DialogoVencimiento(
     var discarding by rememberSaveable { mutableStateOf(false) }
     val future = confirmation.occurredAt > System.currentTimeMillis()
 
+    val cancel = { if (confirmation.dirty) discarding = true else viewModel.cancelConfirm() }
+
     AlertDialog(
-        onDismissRequest = { if (confirmation.dirty) discarding = true else viewModel.cancelConfirm() },
+        onDismissRequest = cancel,
         title = { Text(confirmation.due.subscription.name, style = MaterialTheme.typography.titleLarge) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -141,7 +143,7 @@ private fun DialogoVencimiento(
             }
         },
         dismissButton = {
-            TextButton(onClick = viewModel::cancelConfirm) { Text(stringResource(R.string.cancelar)) }
+            TextButton(onClick = cancel) { Text(stringResource(R.string.cancelar)) }
         },
     )
 

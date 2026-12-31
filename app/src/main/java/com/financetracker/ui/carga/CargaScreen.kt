@@ -73,6 +73,7 @@ import com.financetracker.ui.componentes.iconoDe
 import com.financetracker.ui.componentes.nombreCuenta
 import com.financetracker.ui.componentes.nombreLugar
 import com.financetracker.ui.componentes.nombreMoneda
+import com.financetracker.ui.componentes.textoAmpliado
 import com.financetracker.ui.componentes.textosNegativos
 import com.financetracker.ui.theme.FinanceColors
 import java.time.Instant
@@ -386,7 +387,8 @@ private fun BotonTipo(
 
 @Composable
 private fun Categorias(categories: List<Category>, selected: String, onSelect: (String) -> Unit) {
-    categories.chunked(4).forEach { row ->
+    val columns = if (textoAmpliado()) 2 else 4
+    categories.chunked(columns).forEach { row ->
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             row.forEach { category ->
                 val active = category.id == selected
@@ -419,7 +421,7 @@ private fun Categorias(categories: List<Category>, selected: String, onSelect: (
                     )
                 }
             }
-            repeat(4 - row.size) { Spacer(Modifier.weight(1f)) }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
         }
     }
 }

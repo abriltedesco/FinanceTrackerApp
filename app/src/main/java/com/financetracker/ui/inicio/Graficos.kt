@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.financetracker.R
 import com.financetracker.domain.Category
@@ -40,6 +41,7 @@ import com.financetracker.domain.MonthSummary
 import com.financetracker.domain.Widget
 import com.financetracker.ui.componentes.CirculoCategoria
 import com.financetracker.ui.componentes.Tarjeta
+import com.financetracker.ui.componentes.textoAmpliado
 import com.financetracker.ui.theme.FinanceColors
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
@@ -79,17 +81,14 @@ fun WidgetDonde(distribution: MoneyDistribution, amount: (Long) -> String, onHis
             SinDatos(R.string.sin_datos)
             return@TarjetaWidget
         }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Dona(parts.map { it.second })
-            Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
-                parts.forEachIndexed { index, (label, value) ->
-                    Leyenda(
-                        stringResource(label),
-                        distribution.percent(value),
-                        amount(value),
-                    ) {
-                        Box(Modifier.size(12.dp).background(serie(index), CircleShape))
-                    }
+        DonaConLeyenda(parts.map { it.second }) {
+            parts.forEachIndexed { index, (label, value) ->
+                Leyenda(
+                    stringResource(label),
+                    distribution.percent(value),
+                    amount(value),
+                ) {
+                    Box(Modifier.size(12.dp).background(serie(index), CircleShape))
                 }
             }
         }
@@ -116,22 +115,20 @@ fun WidgetGastos(
             return@TarjetaWidget
         }
         val total = totals.sumOf { it.amount }
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Dona(totals.map { it.amount }) {
-                Text(compact(total), style = MaterialTheme.typography.titleMedium)
-            }
-            Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp)) {
-                totals.forEachIndexed { index, each ->
-                    val category = categories[each.categoryId]
-                    Leyenda(
-                        category?.name.orEmpty(),
-                        ((each.amount * 100 + total / 2) / total).toInt(),
-                        amount(each.amount),
-                    ) {
-                        // El punto identifica la porción y el círculo, la categoría.
-                        Box(Modifier.size(12.dp).background(serie(index), CircleShape))
-                        category?.let { CirculoCategoria(it.icon, it.color, size = 24.dp) }
-                    }
+        DonaConLeyenda(
+            totals.map { it.amount },
+            center = { Text(compact(total), style = MaterialTheme.typography.titleMedium) },
+        ) {
+            totals.forEachIndexed { index, each ->
+                val category = categories[each.categoryId]
+                Leyenda(
+                    category?.name.orEmpty(),
+                    ((each.amount * 100 + total / 2) / total).toInt(),
+                    amount(each.amount),
+                ) {
+                    // El punto identifica la porción y el círculo, la categoría.
+                    Box(Modifier.size(12.dp).background(serie(index), CircleShape))
+                    category?.let { CirculoCategoria(it.icon, it.color, size = 24.dp) }
                 }
             }
         }
@@ -194,16 +191,29 @@ fun WidgetSeisMeses(series: List<Pair<YearMonth, MonthSummary>>, amount: (Long) 
                 }
             }
         }
+        val largeText = textoAmpliado()
         Row(Modifier.padding(top = 8.dp)) {
-            Text(stringResource(R.string.mes), Modifier.weight(0.6f), style = MaterialTheme.typography.bodySmall)
+            if (!largeText) {
+                Text(stringResource(R.string.mes), Modifier.weight(0.6f), style = MaterialTheme.typography.bodySmall)
+            }
             TituloColumna(R.drawable.ic_up, R.string.ingresos, FinanceColors.income)
             TituloColumna(R.drawable.ic_down, R.string.gastos, FinanceColors.expense)
         }
         series.forEach { (month, summary) ->
-            Row {
-                Text(monthLabel(month), Modifier.weight(0.6f), style = MaterialTheme.typography.bodySmall)
-                Cifra("+ ${amount(summary.incomes)}", FinanceColors.income)
-                Cifra("− ${amount(summary.expenses)}", FinanceColors.expense)
+            val incomes = "+ ${amount(summary.incomes)}"
+            val expenses = "− ${amount(summary.expenses)}"
+            if (largeText) {
+                Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                    Text(monthLabel(month), style = MaterialTheme.typography.bodySmall)
+                    Text(incomes, style = MaterialTheme.typography.bodySmall, color = FinanceColors.income)
+                    Text(expenses, style = MaterialTheme.typography.bodySmall, color = FinanceColors.expense)
+                }
+            } else {
+                Row {
+                    Text(monthLabel(month), Modifier.weight(0.6f), style = MaterialTheme.typography.bodySmall)
+                    Cifra(incomes, FinanceColors.income)
+                    Cifra(expenses, FinanceColors.expense)
+                }
             }
         }
     }
@@ -287,10 +297,29 @@ private fun TarjetaWidget(
 }
 
 @Composable
-private fun Dona(values: List<Long>, center: @Composable () -> Unit = {}) {
+private fun DonaConLeyenda(
+    values: List<Long>,
+    center: @Composable () -> Unit = {},
+    legend: @Composable ColumnScope.() -> Unit,
+) {
+    if (textoAmpliado()) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Dona(values, 200.dp, center)
+            Column(Modifier.fillMaxWidth().padding(top = 16.dp), Arrangement.spacedBy(8.dp), content = legend)
+        }
+    } else {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Dona(values, 112.dp, center)
+            Column(Modifier.weight(1f), Arrangement.spacedBy(8.dp), content = legend)
+        }
+    }
+}
+
+@Composable
+private fun Dona(values: List<Long>, diameter: Dp, center: @Composable () -> Unit) {
     val total = values.sum()
-    Box(Modifier.size(112.dp), contentAlignment = Alignment.Center) {
-        Canvas(Modifier.size(112.dp)) {
+    Box(Modifier.size(diameter), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(diameter)) {
             val width = 16.dp.toPx()
             val topLeft = Offset(width / 2, width / 2)
             val arc = Size(size.width - width, size.height - width)

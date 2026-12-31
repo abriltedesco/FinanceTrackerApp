@@ -49,6 +49,7 @@ import com.financetracker.domain.Widget
 import com.financetracker.ui.componentes.ListaDesplegable
 import com.financetracker.ui.componentes.Tarjeta
 import com.financetracker.ui.componentes.nombreMoneda
+import com.financetracker.ui.componentes.textoAmpliado
 import com.financetracker.ui.theme.FinanceColors
 import java.time.Instant
 import java.time.LocalDate
@@ -111,15 +112,24 @@ fun InicioScreen(
                 }
             }
             Text(amount(balances.available(currency)), style = MaterialTheme.typography.displaySmall)
-            Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val cuentas: @Composable (Modifier) -> Unit = { modifier ->
                 SubTarjeta(
                     R.drawable.ic_cash, R.string.efectivo, cashColor,
-                    amount(balances.of(Place.EFECTIVO, Pocket.DISPONIBLE, currency)), Modifier.weight(1f),
+                    amount(balances.of(Place.EFECTIVO, Pocket.DISPONIBLE, currency)), modifier,
                 )
                 SubTarjeta(
                     R.drawable.ic_phone, R.string.mercado_pago_corto, mercadoPagoColor,
-                    amount(balances.of(Place.MERCADO_PAGO, Pocket.DISPONIBLE, currency)), Modifier.weight(1f),
+                    amount(balances.of(Place.MERCADO_PAGO, Pocket.DISPONIBLE, currency)), modifier,
                 )
+            }
+            if (textoAmpliado()) {
+                Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cuentas(Modifier.fillMaxWidth())
+                }
+            } else {
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    cuentas(Modifier.weight(1f))
+                }
             }
         }
 
@@ -317,7 +327,14 @@ private fun Estadistica(@DrawableRes icon: Int, @StringRes label: Int, color: Co
         ) {
             Icon(painterResource(icon), contentDescription = null, tint = color)
         }
-        Text(stringResource(label), Modifier.weight(1f))
-        Text(amount, style = MaterialTheme.typography.titleMedium, color = color)
+        if (textoAmpliado()) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(label))
+                Text(amount, style = MaterialTheme.typography.titleMedium, color = color)
+            }
+        } else {
+            Text(stringResource(label), Modifier.weight(1f))
+            Text(amount, style = MaterialTheme.typography.titleMedium, color = color)
+        }
     }
 }

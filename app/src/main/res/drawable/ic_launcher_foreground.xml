@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- La billetera de ic_wallet, centrada dentro de la zona segura del ícono adaptativo. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="2.6"
+        android:scaleY="2.6"
+        android:translateX="24.1"
+        android:translateY="21.5">
+        <path
+            android:pathData="M3 7a2 2 0 0 1 2-2h13v4"
+            android:strokeColor="#6C9CE6"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M3 7v11a2 2 0 0 0 2 2h15V9H5a2 2 0 0 1-2-2z"
+            android:strokeColor="#6C9CE6"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M16 14h.01"
+            android:strokeColor="#6C9CE6"
+            android:strokeWidth="2.5"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

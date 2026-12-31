@@ -35,6 +35,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -100,6 +101,10 @@ private val icons = mapOf(
 /** Una clave desconocida (por ejemplo, de un archivo importado) muestra el icono de "Otros". */
 @DrawableRes
 fun iconoDe(key: String): Int = icons[key] ?: R.drawable.ic_dots
+
+/** Con el texto ampliado, lo que va en columnas se apila para que no se corte. */
+@Composable
+fun textoAmpliado(): Boolean = LocalDensity.current.fontScale >= 1.3f
 
 @Composable
 fun Tarjeta(

@@ -184,11 +184,13 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
         }
     }
 
+    val inHistory = destination?.hasRoute<Historial>() == true
+    val hasBottomBar = destination != null && (inHistory || destination.hasRoute<Inicio>())
+
     CompositionLocalProvider(LocalAvisos provides avisos) {
         Scaffold(
             bottomBar = {
-                val inHistory = destination?.hasRoute<Historial>() == true
-                if (destination != null && (inHistory || destination.hasRoute<Inicio>())) {
+                if (hasBottomBar) {
                     BottomBar(
                         inHistory = inHistory,
                         onHome = { openTab(Inicio) },
@@ -198,7 +200,9 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                 }
             },
             snackbarHost = {
-                SnackbarHost(snackbarHost) {
+                // Sin barra inferior, el aviso taparía el botón principal de la pantalla.
+                val modifier = if (hasBottomBar) Modifier else Modifier.imePadding().padding(bottom = 72.dp)
+                SnackbarHost(snackbarHost, modifier) {
                     Snackbar(
                         snackbarData = it,
                         shape = MaterialTheme.shapes.medium,
@@ -342,7 +346,7 @@ private fun Tab(
         Text(stringResource(label), style = MaterialTheme.typography.labelMedium, color = color)
         Box(
             Modifier
-                .padding(top = 2.dp)
+                .padding(top = 4.dp)
                 .width(32.dp)
                 .height(3.dp)
                 .clip(CircleShape)

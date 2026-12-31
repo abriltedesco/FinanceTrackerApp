@@ -214,11 +214,11 @@ de un mes anterior.
 
 ## Phase 10: Polish
 
-- [ ] T081 [P] Agregar el ícono de la app en `app/src/main/res/` y referenciarlo en `app/src/main/AndroidManifest.xml`
-- [ ] T082 [P] Crear `README.md` con qué hace la app, cómo instalarla y el aviso de que desinstalar borra los datos
-- [ ] T083 [P] Crear `TEST/data/SampleBackupGenerator.kt`, que genera un archivo de prueba con 5.000 movimientos
-- [ ] T084 Ejecutar `.\gradlew.bat testDebugUnitTest lintDebug installDebug` y corregir lo que falle en `app/`
-- [ ] T085 Validar los 19 escenarios de `specs/001-saldos-carga-manual/quickstart.md`, incluidos modo avión (SC-006) y 5.000 movimientos (SC-004), en una instalación sin datos reales; comparar cada pantalla con la maqueta y revisarla contra FR-025 a FR-030, FR-032, FR-033, FR-038 y SC-008; comprobar zonas táctiles de 48 dp, letra del teléfono al máximo sin cortes, máximo dos toques desde la barra, respuesta en menos de 0,4 s y hasta cuatro tamaños de letra por pantalla
+- [X] T081 [P] Agregar el ícono de la app en `app/src/main/res/` y referenciarlo en `app/src/main/AndroidManifest.xml`
+- [X] T082 [P] Crear `README.md` con qué hace la app, cómo instalarla y el aviso de que desinstalar borra los datos
+- [X] T083 [P] Crear `TEST/data/SampleBackupGenerator.kt`, que genera un archivo de prueba con 5.000 movimientos
+- [X] T084 Ejecutar `.\gradlew.bat testDebugUnitTest lintDebug installDebug` y corregir lo que falle en `app/`
+- [X] T085 Validar los 19 escenarios de `specs/001-saldos-carga-manual/quickstart.md`, incluidos modo avión (SC-006) y 5.000 movimientos (SC-004), en una instalación sin datos reales; comparar cada pantalla con la maqueta y revisarla contra FR-025 a FR-030, FR-032, FR-033, FR-038 y SC-008; comprobar zonas táctiles de 48 dp, letra del teléfono al máximo sin cortes, máximo dos toques desde la barra, respuesta en menos de 0,4 s y hasta cuatro tamaños de letra por pantalla
 
 ---
 

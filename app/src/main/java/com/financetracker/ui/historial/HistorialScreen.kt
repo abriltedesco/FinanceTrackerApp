@@ -51,6 +51,7 @@ import com.financetracker.ui.componentes.CirculoCategoria
 import com.financetracker.ui.componentes.Encabezado
 import com.financetracker.ui.componentes.ListaDesplegable
 import com.financetracker.ui.componentes.nombreCuenta
+import com.financetracker.ui.componentes.textoAmpliado
 import com.financetracker.ui.componentes.nombreMoneda
 import com.financetracker.ui.theme.FinanceColors
 import java.time.Instant
@@ -217,6 +218,15 @@ private fun Fila(movement: Movement, category: Category?, isToday: Boolean, onCl
         if (isToday) time.format(moment) else shortDate.format(moment),
     ).joinToString(" · ")
 
+    val largeText = textoAmpliado()
+    val amount: @Composable () -> Unit = {
+        Text(
+            sign + Money.format(movement.amountMinor, movement.currency),
+            style = MaterialTheme.typography.titleMedium,
+            color = color,
+        )
+    }
+
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -253,12 +263,9 @@ private fun Fila(movement: Movement, category: Category?, isToday: Boolean, onCl
                     )
                 }
             }
+            if (largeText) amount()
         }
-        Text(
-            sign + Money.format(movement.amountMinor, movement.currency),
-            style = MaterialTheme.typography.titleMedium,
-            color = color,
-        )
+        if (!largeText) amount()
         Icon(
             painterResource(R.drawable.ic_right),
             contentDescription = null,
