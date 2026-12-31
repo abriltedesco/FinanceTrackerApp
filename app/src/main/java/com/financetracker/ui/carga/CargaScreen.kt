@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.dp
 import com.financetracker.R
 import com.financetracker.domain.Account
 import com.financetracker.domain.Category
+import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
 import com.financetracker.domain.Method
 import com.financetracker.domain.Money
@@ -61,7 +62,9 @@ import com.financetracker.domain.MovementType
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
 import com.financetracker.domain.SystemCategories
+import com.financetracker.ui.LocalAvisos
 import com.financetracker.ui.componentes.CampoMonto
+import com.financetracker.ui.componentes.DialogoCategoria
 import com.financetracker.ui.componentes.DialogoConfirmar
 import com.financetracker.ui.componentes.DialogoDescartar
 import com.financetracker.ui.componentes.Encabezado
@@ -142,6 +145,9 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm, o
         mutableStateOf(viewModel.editing && (form.pocket == Pocket.AHORRO || form.method == Method.QR))
     }
     var pickingDate by rememberSaveable { mutableStateOf(false) }
+    var creatingCategory by rememberSaveable { mutableStateOf(false) }
+    val avisos = LocalAvisos.current
+    val categoryCreated = stringResource(R.string.aviso_categoria_creada)
     var focused by rememberSaveable { mutableStateOf(viewModel.editing) }
     val amountFocus = remember { FocusRequester() }
     val expense = form.type == MovementType.GASTO
@@ -254,6 +260,15 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm, o
             Categorias(viewModel.categoriesFor(form.type), form.categoryId) {
                 viewModel.update { copy(categoryId = it) }
             }
+            val others = form.categoryId == SystemCategories.EXPENSE_OTHERS ||
+                form.categoryId == SystemCategories.INCOME_OTHERS
+            if (others) {
+                TextButton(onClick = { creatingCategory = true }) {
+                    Icon(painterResource(R.drawable.ic_plus), contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.nueva_categoria))
+                }
+            }
         }
 
         Campo(R.drawable.ic_calendar, Modifier.clickable(role = Role.Button) { pickingDate = true }) {
@@ -291,6 +306,19 @@ private fun ColumnScope.Formulario(viewModel: CargaViewModel, form: CargaForm, o
         Text(stringResource(R.string.guardar))
     }
 
+    if (creatingCategory) {
+        DialogoCategoria(
+            categories = viewModel.categories,
+            initial = null,
+            kind = if (expense) CategoryKind.GASTO else CategoryKind.INGRESO,
+            chooseKind = false,
+            onSave = { name, _, icon, color ->
+                creatingCategory = false
+                viewModel.createCategory(name, icon, color) { avisos.cambio(categoryCreated.format(it.name)) }
+            },
+            onDismiss = { creatingCategory = false },
+        )
+    }
     if (pickingDate) {
         SelectorFecha(
             value = form.occurredAt,

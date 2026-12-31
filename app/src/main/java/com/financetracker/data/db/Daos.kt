@@ -22,6 +22,9 @@ interface MovementDao {
 
     @Query("DELETE FROM movements WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("SELECT * FROM movements WHERE categoryId = :categoryId")
+    suspend fun byCategory(categoryId: String): List<MovementEntity>
 }
 
 @Dao
@@ -31,6 +34,22 @@ interface CategoryDao {
 
     @Query("SELECT * FROM categories")
     suspend fun getAll(): List<CategoryEntity>
+
+    @Insert
+    suspend fun insert(category: CategoryEntity)
+
+    @Update
+    suspend fun update(category: CategoryEntity)
+
+    @Query("DELETE FROM categories WHERE id = :id")
+    suspend fun delete(id: String)
+
+    /** La lista sale en orden de `rowid`; se conserva para que deshacer no la reordene. */
+    @Query("SELECT rowid FROM categories WHERE id = :id")
+    suspend fun rowId(id: String): Long
+
+    @Query("UPDATE categories SET rowid = :rowId WHERE id = :id")
+    suspend fun setRowId(id: String, rowId: Long)
 }
 
 @Dao

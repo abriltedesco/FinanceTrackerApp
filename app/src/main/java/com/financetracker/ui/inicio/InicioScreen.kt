@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -39,15 +40,22 @@ import com.financetracker.R
 import com.financetracker.domain.Currency
 import com.financetracker.domain.Money
 import com.financetracker.domain.MonthSummary
+import com.financetracker.domain.Movement
 import com.financetracker.domain.Place
 import com.financetracker.domain.Pocket
+import com.financetracker.domain.Widget
 import com.financetracker.ui.componentes.ListaDesplegable
 import com.financetracker.ui.componentes.Tarjeta
 import com.financetracker.ui.componentes.nombreMoneda
 import com.financetracker.ui.theme.FinanceColors
+import java.time.Instant
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
+private val monthName = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.forLanguageTag("es-AR"))
 private val cashColor = Color(0xFF4FC3C7)
 private val mercadoPagoColor = Color(0xFF9D8FF5)
 
@@ -57,11 +65,13 @@ fun InicioScreen(
     currency: Currency,
     onCurrencyChange: (Currency) -> Unit,
     onSettings: () -> Unit,
+    onHistory: () -> Unit,
 ) {
     val state by viewModel.data.collectAsStateWithLifecycle()
-    var month by remember { mutableStateOf(YearMonth.now()) }
+    var today by remember { mutableStateOf(LocalDate.now()) }
     LifecycleResumeEffect(Unit) {
-        month = YearMonth.now()
+        today = LocalDate.now()
+        viewModel.reloadLayout()
         onPauseOrDispose {}
     }
 
@@ -76,9 +86,15 @@ fun InicioScreen(
         val amount = { minor: Long ->
             if (viewModel.hidden) "${Money.symbol(currency)} ••••" else Money.format(minor, currency)
         }
+        val compact = { minor: Long ->
+            if (viewModel.hidden) "••••" else Money.compact(minor, currency)
+        }
         val balances = data.balances
+        val currentMonth = YearMonth.from(today)
+        val month = viewModel.selectedMonth ?: currentMonth
+        val zone = ZoneId.systemDefault()
         val summary = remember(data.movements, month, currency) {
-            MonthSummary.of(data.movements, month, currency, ZoneId.systemDefault())
+            MonthSummary.of(data.movements, month, currency, zone)
         }
 
         Tarjeta(principal = true) {
@@ -111,11 +127,71 @@ fun InicioScreen(
             grandTotal = amount(balances.total(currency)),
         )
 
-        Tarjeta {
-            Estadistica(R.drawable.ic_up, R.string.ingresos, FinanceColors.income, "+ ${amount(summary.incomes)}")
-            Estadistica(R.drawable.ic_down, R.string.gastos, FinanceColors.expense, "− ${amount(summary.expenses)}")
-            Estadistica(R.drawable.ic_lock, R.string.ahorrado, FinanceColors.saving, amount(summary.netSavings))
+        SelectorMes(data.movements, month, currentMonth) {
+            viewModel.selectedMonth = it.takeUnless { chosen -> chosen == currentMonth }
         }
+
+        viewModel.layout.visible.forEach { widget ->
+            when (widget) {
+                Widget.DONDE -> WidgetDonde(summary.distribution, amount, onHistory)
+                Widget.GASTOS -> WidgetGastos(
+                    remember(data.movements, month, currency) {
+                        MonthSummary.expensesByCategory(data.movements, month, currency, zone)
+                    },
+                    data.categories,
+                    amount,
+                    compact,
+                )
+                Widget.RESUMEN -> Resumen(summary, amount)
+                Widget.POR_DIA -> WidgetPorDia(
+                    remember(data.movements, month, currency, today) {
+                        MonthSummary.expensesByDay(data.movements, month, currency, zone, today)
+                    },
+                    amount,
+                )
+                Widget.SEIS_MESES -> WidgetSeisMeses(
+                    remember(data.movements, month, currency) {
+                        MonthSummary.series(data.movements, month, currency, zone)
+                    },
+                    amount,
+                )
+                Widget.AHORRO -> WidgetAhorro(
+                    remember(data.initial, data.movements, month, currency) {
+                        MonthSummary.savingsSeries(data.initial, data.movements, month, currency, zone)
+                    },
+                    amount,
+                )
+            }
+        }
+    }
+}
+
+/** Del mes actual hacia atrás, hasta el primer movimiento y como mínimo 6 meses. */
+@Composable
+private fun SelectorMes(
+    movements: List<Movement>,
+    selected: YearMonth,
+    current: YearMonth,
+    onSelect: (YearMonth) -> Unit,
+) {
+    val months = remember(movements, current) {
+        val zone = ZoneId.systemDefault()
+        val first = movements.minOfOrNull { it.occurredAt }
+            ?.let { YearMonth.from(Instant.ofEpochMilli(it).atZone(zone)) }
+        val oldest = minOf(first ?: current, current.minusMonths(5))
+        generateSequence(current) { it.minusMonths(1) }.takeWhile { it >= oldest }.toList()
+    }
+    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
+        ListaDesplegable(months, selected, { monthName.format(it) }, onSelect)
+    }
+}
+
+@Composable
+private fun Resumen(summary: MonthSummary, amount: (Long) -> String) {
+    Tarjeta {
+        Estadistica(R.drawable.ic_up, R.string.ingresos, FinanceColors.income, "+ ${amount(summary.incomes)}")
+        Estadistica(R.drawable.ic_down, R.string.gastos, FinanceColors.expense, "− ${amount(summary.expenses)}")
+        Estadistica(R.drawable.ic_lock, R.string.ahorrado, FinanceColors.saving, amount(summary.netSavings))
     }
 }
 

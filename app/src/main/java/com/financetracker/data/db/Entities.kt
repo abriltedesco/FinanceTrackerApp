@@ -56,6 +56,8 @@ data class CategoryEntity(
     fun toDomain() = Category(id, name, kind, icon, color, system, updatedAt)
 }
 
+fun Category.toEntity() = CategoryEntity(id, name, kind, icon, color, system, updatedAt)
+
 @Entity(tableName = "initial_balances", primaryKeys = ["place", "pocket", "currency"])
 data class InitialBalanceEntity(
     val place: Place,

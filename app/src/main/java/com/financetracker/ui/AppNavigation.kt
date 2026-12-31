@@ -59,6 +59,9 @@ import com.financetracker.domain.Money
 import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementType
 import com.financetracker.ui.ajustes.AjustesScreen
+import com.financetracker.ui.ajustes.CategoriasScreen
+import com.financetracker.ui.ajustes.CategoriasViewModel
+import com.financetracker.ui.ajustes.PersonalizarInicioScreen
 import com.financetracker.ui.ajustes.CorregirSaldoScreen
 import com.financetracker.ui.ajustes.CorregirSaldoViewModel
 import com.financetracker.ui.ajustes.SaldosInicialesScreen
@@ -92,6 +95,12 @@ data object CorregirSaldos
 
 @Serializable
 data object SaldosIniciales
+
+@Serializable
+data object Categorias
+
+@Serializable
+data object PersonalizarInicio
 
 @Composable
 fun AppNavigation(repository: FinanceRepository, preferences: PreferenciasInicio) {
@@ -176,6 +185,7 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         currency,
                         onCurrencyChange = { currency = it },
                         onSettings = { navController.navigate(Ajustes) { launchSingleTop = true } },
+                        onHistory = { openTab(Historial) },
                     )
                 }
                 composable<Historial> {
@@ -209,7 +219,15 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         onBack = { navController.popBackStack() },
                         onFixBalance = { navController.navigate(CorregirSaldos) { launchSingleTop = true } },
                         onInitialBalances = { navController.navigate(SaldosIniciales) { launchSingleTop = true } },
+                        onCategories = { navController.navigate(Categorias) { launchSingleTop = true } },
+                        onCustomizeHome = { navController.navigate(PersonalizarInicio) { launchSingleTop = true } },
                     )
+                }
+                composable<Categorias> {
+                    CategoriasScreen(viewModel { CategoriasViewModel(repository) }) { navController.popBackStack() }
+                }
+                composable<PersonalizarInicio> {
+                    PersonalizarInicioScreen(preferences) { navController.popBackStack() }
                 }
                 composable<CorregirSaldos> {
                     CorregirSaldoScreen(

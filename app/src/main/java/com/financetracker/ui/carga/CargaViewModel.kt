@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.financetracker.data.FinanceRepository
 import com.financetracker.domain.BalanceCalculator
 import com.financetracker.domain.Category
+import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.Currency
 import com.financetracker.domain.EntryDefaults
 import com.financetracker.domain.Method
@@ -87,6 +88,30 @@ class CargaViewModel(
             val start = original?.let(::formFor) ?: newForm()
             initialForm = start
             form = start
+            // Las categorías pueden cambiar mientras se carga ("Nueva categoría" y "Deshacer").
+            repository.categories.collect { list ->
+                categories = list
+                form?.let { current ->
+                    if (list.none { it.id == current.categoryId }) {
+                        val others = if (current.type == MovementType.INGRESO) {
+                            SystemCategories.INCOME_OTHERS
+                        } else {
+                            SystemCategories.EXPENSE_OTHERS
+                        }
+                        form = current.copy(categoryId = others)
+                    }
+                }
+            }
+        }
+    }
+
+    fun createCategory(name: String, icon: String, color: String, onDone: (Category) -> Unit) {
+        val kind = if (form?.type == MovementType.INGRESO) CategoryKind.INGRESO else CategoryKind.GASTO
+        viewModelScope.launch {
+            val created = repository.addCategory(name, kind, icon, color)
+            categories = repository.categories.first()
+            update { copy(categoryId = created.id) }
+            onDone(created)
         }
     }
 

@@ -105,4 +105,37 @@
     <string name="corregir">Corregir</string>
     <string name="aviso_corregido">Saldo corregido: %1$s</string>
     <string name="aviso_saldos_iniciales">Saldos iniciales actualizados</string>
+
+    <string name="categorias">Categorías</string>
+    <string name="categorias_ayuda">Crear, renombrar y eliminar.</string>
+    <string name="nueva_categoria">Nueva categoría</string>
+    <string name="editar_categoria">Editar categoría</string>
+    <string name="nombre_categoria">Nombre</string>
+    <string name="error_categoria_repetida">Ya existe. Elegí otro nombre.</string>
+    <string name="categoria_fija">Fija</string>
+    <string name="color_numero">Color %1$d</string>
+    <string name="icono_numero">Icono %1$d</string>
+    <string name="eliminar_categoria_titulo">¿Eliminar categoría?</string>
+    <string name="eliminar_categoria_texto">Los movimientos de %1$s pasan a Otros.</string>
+    <string name="aviso_categoria_creada">Categoría creada: %1$s</string>
+    <string name="aviso_categoria_actualizada">Categoría actualizada: %1$s</string>
+    <string name="aviso_categoria_eliminada">Categoría eliminada: %1$s</string>
+
+    <string name="personalizar_inicio">Personalizar Inicio</string>
+    <string name="personalizar_inicio_ayuda">Qué gráficos se ven y en qué orden.</string>
+    <string name="siempre_visible">Siempre visible</string>
+    <string name="subir">Subir %1$s</string>
+    <string name="bajar">Bajar %1$s</string>
+    <string name="mostrar_widget">Mostrar %1$s</string>
+
+    <string name="donde_esta_tu_dinero">Dónde está tu dinero</string>
+    <string name="resumen_del_mes">Resumen del mes</string>
+    <string name="por_dia">Por día</string>
+    <string name="seis_meses">6 meses</string>
+    <string name="gastado">Gastado</string>
+    <string name="libre">Libre</string>
+    <string name="excedido">Te excediste por %1$s</string>
+    <string name="mayor_dia">Mayor: día %1$d</string>
+    <string name="sin_datos">Sin datos.</string>
+    <string name="sin_gastos">Sin gastos.</string>
 </resources>

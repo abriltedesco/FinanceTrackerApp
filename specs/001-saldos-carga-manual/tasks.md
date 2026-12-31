@@ -138,15 +138,15 @@ de un mes anterior.
 
 **Depende de**: US1 (Inicio), US2 (ahorro neto) y US3 (menú de ajustes).
 
-- [ ] T051 [US4] Agregar a `TEST/data/FinanceRepositoryTest.kt` crear, renombrar y eliminar categorías, nombres repetidos, categorías del sistema (incluida "Sueldo") y reasignación a "Otros"
-- [ ] T052 [P] [US4] Agregar a `TEST/domain/MonthSummaryTest.kt` los gastos por categoría (incluidos los ajustes) y por día, "Dónde está tu dinero" (con libre, con exceso y sin ingresos) y las series de 6 meses
-- [ ] T053 [P] [US4] Escribir `TEST/domain/HomeLayoutTest.kt`: orden por defecto, mover, ocultar y resumen que no se puede ocultar (FR-017, FR-032)
-- [ ] T054 [US4] Implementar la gestión de categorías en `MAIN/data/FinanceRepository.kt` según `data-model.md` `Categoría.name`, `Categoría.kind`, `Categoría.icon`, `Categoría.color`, `Categoría.system` y `Categoría.updatedAt`, moviendo movimientos en una transacción que se puede deshacer
-- [ ] T055 [US4] Crear "Categorías" en `MAIN/ui/ajustes/CategoriasScreen.kt` y `MAIN/ui/ajustes/CategoriasViewModel.kt`, enlazarla desde `MAIN/ui/ajustes/AjustesScreen.kt` y ofrecer "Nueva categoría" al elegir "Otros" en `MAIN/ui/carga/CargaScreen.kt`, con Cancelar y "Deshacer"
-- [ ] T056 [US4] Implementar en `MAIN/domain/MonthSummary.kt` los gastos por categoría y por día, "Dónde está tu dinero" y las series de 6 meses
-- [ ] T057 [US4] Implementar `MAIN/domain/HomeLayout.kt` y guardar orden y visibilidad en `MAIN/data/PreferenciasInicio.kt`
-- [ ] T058 [P] [US4] Crear en `MAIN/ui/inicio/Graficos.kt` los widgets de "Inicio" de `contracts/ui.md` con sus cifras escritas y la paleta de series, sin verde ni rojo salvo para distinguir ingresos de gastos
-- [ ] T059 [US4] Agregar selector de mes (sin meses futuros) y widgets en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`, crear "Personalizar Inicio" en `MAIN/ui/ajustes/PersonalizarInicioScreen.kt`, y validar User Story 4 en el teléfono
+- [X] T051 [US4] Agregar a `TEST/data/FinanceRepositoryTest.kt` crear, renombrar y eliminar categorías, nombres repetidos, categorías del sistema (incluida "Sueldo") y reasignación a "Otros"
+- [X] T052 [P] [US4] Agregar a `TEST/domain/MonthSummaryTest.kt` los gastos por categoría (incluidos los ajustes) y por día, "Dónde está tu dinero" (con libre, con exceso y sin ingresos) y las series de 6 meses
+- [X] T053 [P] [US4] Escribir `TEST/domain/HomeLayoutTest.kt`: orden por defecto, mover, ocultar y resumen que no se puede ocultar (FR-017, FR-032)
+- [X] T054 [US4] Implementar la gestión de categorías en `MAIN/data/FinanceRepository.kt` según `data-model.md` `Categoría.name`, `Categoría.kind`, `Categoría.icon`, `Categoría.color`, `Categoría.system` y `Categoría.updatedAt`, moviendo movimientos en una transacción que se puede deshacer
+- [X] T055 [US4] Crear "Categorías" en `MAIN/ui/ajustes/CategoriasScreen.kt` y `MAIN/ui/ajustes/CategoriasViewModel.kt`, enlazarla desde `MAIN/ui/ajustes/AjustesScreen.kt` y ofrecer "Nueva categoría" al elegir "Otros" en `MAIN/ui/carga/CargaScreen.kt`, con Cancelar y "Deshacer"
+- [X] T056 [US4] Implementar en `MAIN/domain/MonthSummary.kt` los gastos por categoría y por día, "Dónde está tu dinero" y las series de 6 meses
+- [X] T057 [US4] Implementar `MAIN/domain/HomeLayout.kt` y guardar orden y visibilidad en `MAIN/data/PreferenciasInicio.kt`
+- [X] T058 [P] [US4] Crear en `MAIN/ui/inicio/Graficos.kt` los widgets de "Inicio" de `contracts/ui.md` con sus cifras escritas y la paleta de series, sin verde ni rojo salvo para distinguir ingresos de gastos
+- [X] T059 [US4] Agregar selector de mes (sin meses futuros) y widgets en `MAIN/ui/inicio/InicioScreen.kt` y `MAIN/ui/inicio/InicioViewModel.kt`, crear "Personalizar Inicio" en `MAIN/ui/ajustes/PersonalizarInicioScreen.kt`, y validar User Story 4 en el teléfono
 
 **Checkpoint**: US1 a US4 funcionan.
 

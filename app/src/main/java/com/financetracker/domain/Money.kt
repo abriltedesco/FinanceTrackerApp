@@ -29,6 +29,20 @@ object Money {
         return if (cents == 0L) "${minor / 100}" else "${minor / 100},${cents.toString().padStart(2, '0')}"
     }
 
+    /** Versión corta para el centro de un gráfico: "$ 3,9 mil". Trunca, no redondea. */
+    fun compact(minor: Long, currency: Currency): String {
+        val units = minor / 100
+        fun scaled(scale: Long): String {
+            val tenths = units / (scale / 10)
+            return if (tenths % 10 == 0L) "${tenths / 10}" else "${tenths / 10},${tenths % 10}"
+        }
+        return when {
+            units >= 1_000_000 -> "${symbol(currency)} ${scaled(1_000_000)} M"
+            units >= 1_000 -> "${symbol(currency)} ${scaled(1_000)} mil"
+            else -> "${symbol(currency)} $units"
+        }
+    }
+
     fun format(minor: Long, currency: Currency): String {
         val sign = if (minor < 0) "-" else ""
         val absolute = minor.absoluteValue

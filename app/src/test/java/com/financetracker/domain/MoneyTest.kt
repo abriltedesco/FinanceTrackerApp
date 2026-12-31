@@ -6,6 +6,15 @@ import org.junit.Test
 
 class MoneyTest {
     @Test
+    fun `abrevia miles y millones con un decimal sin redondear hacia arriba`() {
+        assertEquals("$ 999", Money.compact(99_999L, Currency.ARS))
+        assertEquals("$ 3 mil", Money.compact(300_000L, Currency.ARS))
+        assertEquals("$ 3,9 mil", Money.compact(390_000L, Currency.ARS))
+        assertEquals("$ 999,9 mil", Money.compact(99_999_999L, Currency.ARS))
+        assertEquals("US$ 1,2 M", Money.compact(125_000_000L, Currency.USD))
+    }
+
+    @Test
     fun `lee miles con punto y centavos con coma`() {
         assertEquals(123_450L, Money.parse("1.234,50"))
         assertEquals(123_450L, Money.parse("1234,5"))

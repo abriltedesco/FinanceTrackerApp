@@ -192,4 +192,110 @@ class FinanceRepositoryTest {
 
         assertEquals(before.toSet(), repository.initialBalances.first().toSet())
     }
+
+    private suspend fun category(id: String) = repository.categories.first().singleOrNull { it.id == id }
+
+    private suspend fun addPets() = repository.addCategory("Mascotas", CategoryKind.GASTO, "paw", "#4DB6AC")
+
+    @Test
+    fun `crea una categoria propia y se puede deshacer`() = runBlocking {
+        val before = repository.categories.first()
+
+        val pets = repository.addCategory("  Mascotas ", CategoryKind.GASTO, "paw", "#4DB6AC")
+
+        assertEquals("Mascotas", pets.name)
+        assertFalse(pets.system)
+        assertEquals(5_000L, pets.updatedAt)
+        assertEquals(pets, category(pets.id))
+
+        repository.undo()
+
+        assertEquals(before, repository.categories.first())
+    }
+
+    @Test
+    fun `renombra una categoria y se puede deshacer`() = runBlocking {
+        val pets = addPets()
+        now = 9_000L
+
+        repository.updateCategory(pets.id, "Animales", "star", "#FFB74D")
+
+        assertEquals(
+            pets.copy(name = "Animales", icon = "star", color = "#FFB74D", updatedAt = 9_000L),
+            category(pets.id),
+        )
+
+        repository.undo()
+
+        assertEquals(pets, category(pets.id))
+    }
+
+    @Test
+    fun `no admite nombres repetidos ni vacios dentro del mismo tipo`() = runBlocking {
+        val pets = addPets()
+        val invalid = listOf("comida", " COMÍDA ", "mascotas", "Ajuste", "   ")
+
+        invalid.forEach { name ->
+            assertThrows(InvalidCategoryException::class.java) {
+                runBlocking { repository.addCategory(name, CategoryKind.GASTO, "paw", "#4DB6AC") }
+            }
+        }
+        assertThrows(InvalidCategoryException::class.java) {
+            runBlocking { repository.updateCategory(pets.id, "Hogar", "paw", "#4DB6AC") }
+        }
+        // El mismo nombre sí vale en el otro tipo, y una categoría puede conservar el suyo.
+        repository.addCategory("Comida", CategoryKind.INGRESO, "food", "#FFB74D")
+        repository.updateCategory(pets.id, "MASCOTAS", "paw", "#4DB6AC")
+        Unit
+    }
+
+    @Test
+    fun `las categorias del sistema no se renombran ni se eliminan`() = runBlocking {
+        val before = repository.categories.first()
+        val system = before.filter { it.system }
+        assertTrue(system.any { it.id == SystemCategories.INCOME_SALARY })
+
+        system.forEach {
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repository.updateCategory(it.id, "Otra cosa", it.icon, it.color) }
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                runBlocking { repository.deleteCategory(it.id) }
+            }
+        }
+
+        assertEquals(before, repository.categories.first())
+    }
+
+    @Test
+    fun `al deshacer la eliminacion la categoria vuelve a su lugar en la lista`() = runBlocking {
+        addPets()
+        val before = repository.categories.first()
+
+        repository.deleteCategory("gasto-salud")
+        repository.undo()
+
+        assertEquals(before, repository.categories.first())
+    }
+
+    @Test
+    fun `eliminar una categoria pasa sus movimientos a Otros y se puede deshacer`() = runBlocking {
+        val pets = addPets()
+        val saved = repository.addMovement(expense(100).copy(categoryId = pets.id))
+        val other = repository.addMovement(expense(50).copy(categoryId = "gasto-comida"))
+        now = 9_000L
+
+        repository.deleteCategory(pets.id)
+
+        val moved = repository.movements.first().associateBy { it.id }
+        assertEquals(null, category(pets.id))
+        assertEquals(SystemCategories.EXPENSE_OTHERS, moved.getValue(saved.id).categoryId)
+        assertEquals(9_000L, moved.getValue(saved.id).updatedAt)
+        assertEquals(other, moved.getValue(other.id))
+
+        repository.undo()
+
+        assertEquals(pets, category(pets.id))
+        assertEquals(setOf(saved, other), repository.movements.first().toSet())
+    }
 }

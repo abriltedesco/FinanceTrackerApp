@@ -2,16 +2,21 @@ package com.financetracker.data
 
 import androidx.room.withTransaction
 import com.financetracker.data.db.AppDatabase
+import com.financetracker.data.db.CategoryEntity
 import com.financetracker.data.db.InitialBalanceEntity
 import com.financetracker.data.db.toEntity
 import com.financetracker.domain.Account
 import com.financetracker.domain.Category
+import com.financetracker.domain.CategoryKind
+import com.financetracker.domain.CategoryNameError
+import com.financetracker.domain.CategoryNames
 import com.financetracker.domain.InitialBalance
 import com.financetracker.domain.LoadMethod
 import com.financetracker.domain.Money
 import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementError
 import com.financetracker.domain.MovementValidator
+import com.financetracker.domain.SystemCategories
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -20,6 +25,9 @@ import kotlinx.coroutines.sync.withLock
 
 class InvalidMovementException(val errors: Set<MovementError>) :
     IllegalArgumentException("Movimiento inválido: $errors")
+
+class InvalidCategoryException(val error: CategoryNameError) :
+    IllegalArgumentException("Categoría inválida: $error")
 
 class FinanceRepository(private val db: AppDatabase, private val clock: () -> Long) {
     val movements: Flow<List<Movement>> =
@@ -74,6 +82,51 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
         val previous = requireNotNull(db.movements().get(id)) { "No existe el movimiento" }
         db.movements().delete(id)
         Unit to { db.movements().insert(previous) }
+    }
+
+    suspend fun addCategory(name: String, kind: CategoryKind, icon: String, color: String): Category = change {
+        requireValidName(name, kind)
+        val saved = Category(UUID.randomUUID().toString(), name.trim(), kind, icon, color, false, clock())
+        db.categories().insert(saved.toEntity())
+        saved to { db.categories().delete(saved.id) }
+    }
+
+    suspend fun updateCategory(id: String, name: String, icon: String, color: String): Category = change {
+        val previous = requireOwnCategory(id)
+        requireValidName(name, previous.kind, id)
+        val saved = previous.toDomain().copy(name = name.trim(), icon = icon, color = color, updatedAt = clock())
+        db.categories().update(saved.toEntity())
+        saved to { db.categories().update(previous) }
+    }
+
+    /** Sus movimientos pasan a "Otros" del mismo tipo. */
+    suspend fun deleteCategory(id: String): Unit = change {
+        val previous = requireOwnCategory(id)
+        val others = when (previous.kind) {
+            CategoryKind.GASTO -> SystemCategories.EXPENSE_OTHERS
+            CategoryKind.INGRESO -> SystemCategories.INCOME_OTHERS
+        }
+        val now = clock()
+        val moved = db.movements().byCategory(id)
+        moved.forEach { db.movements().update(it.copy(categoryId = others, updatedAt = now)) }
+        val rowId = db.categories().rowId(id)
+        db.categories().delete(id)
+        Unit to {
+            db.categories().insert(previous)
+            db.categories().setRowId(id, rowId)
+            moved.forEach { db.movements().update(it) }
+        }
+    }
+
+    private suspend fun requireOwnCategory(id: String): CategoryEntity {
+        val category = requireNotNull(db.categories().getAll().find { it.id == id }) { "No existe la categoría" }
+        require(!category.system) { "Las categorías del sistema no se cambian" }
+        return category
+    }
+
+    private suspend fun requireValidName(name: String, kind: CategoryKind, ownId: String? = null) {
+        val categories = db.categories().getAll().map { it.toDomain() }
+        CategoryNames.error(name, kind, categories, ownId)?.let { throw InvalidCategoryException(it) }
     }
 
     /**
