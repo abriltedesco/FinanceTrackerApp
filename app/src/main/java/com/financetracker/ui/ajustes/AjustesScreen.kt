@@ -35,7 +35,11 @@ fun AjustesScreen(
     onSubscriptions: () -> Unit,
     onSavingsGoal: () -> Unit,
     onCustomizeHome: () -> Unit,
+    datos: DatosViewModel,
 ) {
+    val export = elegirExportacion(datos)
+    val import = elegirImportacion(datos)
+    DialogoErrorDatos(datos)
     Column(Modifier.fillMaxSize()) {
         Encabezado(R.string.ajustes, onBack)
         Column(
@@ -48,6 +52,8 @@ fun AjustesScreen(
             Opcion(R.drawable.ic_calendar, R.string.suscripciones, R.string.suscripciones_ayuda, onSubscriptions)
             Opcion(R.drawable.ic_piggy, R.string.meta_de_ahorro, R.string.meta_ayuda, onSavingsGoal)
             Opcion(R.drawable.ic_pie, R.string.personalizar_inicio, R.string.personalizar_inicio_ayuda, onCustomizeHome)
+                        Opcion(R.drawable.ic_up, R.string.exportar, R.string.exportar_ayuda, export)
+                        Opcion(R.drawable.ic_down, R.string.importar, R.string.importar_ayuda, import)
         }
     }
 }

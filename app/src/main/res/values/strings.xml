@@ -185,4 +185,19 @@
     <string name="meta_cumplida">Cumplida</string>
     <string name="meta_superada">Superada por %1$s</string>
     <string name="meta_barra">Avance de la meta de ahorro</string>
+    <string name="exportar">Exportar</string>
+    <string name="exportar_ayuda">Guardá todos tus datos en un archivo.</string>
+    <string name="importar">Importar</string>
+    <string name="importar_ayuda">Traé los datos de un archivo exportado, sin duplicarlos.</string>
+    <string name="importar_archivo">Importar un archivo</string>
+    <string name="aviso_exportado">Datos exportados</string>
+    <string name="aviso_importado">Movimientos agregados: %1$d · actualizados: %2$d · sin cambios: %3$d</string>
+    <string name="error_exportar_titulo">No se pudo exportar</string>
+    <string name="error_exportar">El archivo no se guardó completo. Probá de nuevo eligiendo otra carpeta.</string>
+    <string name="error_importar_titulo">No se pudo importar</string>
+    <string name="error_leer">No se pudo leer el archivo. Tus datos no cambiaron. Probá de nuevo o elegí otra copia.</string>
+    <string name="error_no_es_copia">El archivo no es una exportación de esta app, o está dañado. Tus datos no cambiaron. Elegí otro archivo que empiece con \"financetracker\".</string>
+    <string name="error_version">El archivo es de una versión de la app que esta no puede leer. Tus datos no cambiaron. Actualizá la app y probá de nuevo.</string>
+    <string name="error_archivo_invalido">El archivo está incompleto o dañado. Tus datos no cambiaron. Exportá de nuevo y usá ese archivo.</string>
+    <string name="entendido">Entendido</string>
 </resources>

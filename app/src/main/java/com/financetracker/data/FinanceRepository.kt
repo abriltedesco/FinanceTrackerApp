@@ -6,6 +6,7 @@ import com.financetracker.data.db.CategoryEntity
 import com.financetracker.data.db.InitialBalanceEntity
 import com.financetracker.data.db.toEntity
 import com.financetracker.domain.Account
+import com.financetracker.domain.BackupData
 import com.financetracker.domain.Category
 import com.financetracker.domain.CategoryKind
 import com.financetracker.domain.CategoryNameError
@@ -225,6 +226,49 @@ class FinanceRepository(private val db: AppDatabase, private val clock: () -> Lo
                 if (previous == null) dao.delete(month.toString()) else dao.save(previous)
             }
         }
+    }
+
+    /** Todos los datos, leídos a la vez. */
+    suspend fun snapshot(): BackupData = db.withTransaction { readAll() }
+
+    /**
+     * Reemplaza los datos por los que devuelve [transform], en una sola transacción. Si [transform]
+     * falla no cambia nada.
+     */
+    suspend fun <T> replaceData(transform: (BackupData) -> Pair<BackupData, T>): T = change {
+        val previous = readAll()
+        val (next, result) = transform(previous)
+        if (next == previous) return@change result to null
+        writeAll(next)
+        result to { writeAll(previous) }
+    }
+
+    private suspend fun readAll() = BackupData(
+        db.categories().getAll().map { it.toDomain() },
+        db.initialBalances().getAll().map { it.toDomain() }.sortedBy { Account.all.indexOf(it.account) },
+        db.movements().getAll().map { it.toDomain() },
+        db.subscriptions().getAll().map { it.toDomain() },
+        db.dueResolutions().getAll().map { it.toDomain() },
+        db.savingsGoals().getAll().map { it.toDomain() },
+    )
+
+    private suspend fun writeAll(data: BackupData) {
+        db.categories().deleteAll()
+        db.categories().insertAll(data.categories.map { it.toEntity() })
+        db.initialBalances().deleteAll()
+        db.initialBalances().insertAll(
+            data.initialBalances.map {
+                InitialBalanceEntity(it.place, it.pocket, it.currency, it.amountMinor, it.updatedAt)
+            },
+        )
+        db.movements().deleteAll()
+        db.movements().insertAll(data.movements.map { it.toEntity() })
+        db.subscriptions().deleteAll()
+        db.subscriptions().insertAll(data.subscriptions.map { it.toEntity() })
+        db.dueResolutions().deleteAll()
+        db.dueResolutions().insertAll(data.resolutions.map { it.toEntity() })
+        db.savingsGoals().deleteAll()
+        db.savingsGoals().insertAll(data.goals.map { it.toEntity() })
     }
 
     private suspend fun requireOwnCategory(id: String): CategoryEntity {

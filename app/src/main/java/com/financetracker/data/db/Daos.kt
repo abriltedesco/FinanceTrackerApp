@@ -26,6 +26,15 @@ interface MovementDao {
 
     @Query("SELECT * FROM movements WHERE categoryId = :categoryId")
     suspend fun byCategory(categoryId: String): List<MovementEntity>
+
+    @Query("SELECT * FROM movements")
+    suspend fun getAll(): List<MovementEntity>
+
+    @Insert
+    suspend fun insertAll(movements: List<MovementEntity>)
+
+    @Query("DELETE FROM movements")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -51,6 +60,12 @@ interface CategoryDao {
 
     @Query("UPDATE categories SET rowid = :rowId WHERE id = :id")
     suspend fun setRowId(id: String, rowId: Long)
+
+    @Insert
+    suspend fun insertAll(categories: List<CategoryEntity>)
+
+    @Query("DELETE FROM categories")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -72,6 +87,15 @@ interface SubscriptionDao {
 
     @Query("DELETE FROM subscriptions WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("SELECT * FROM subscriptions")
+    suspend fun getAll(): List<SubscriptionEntity>
+
+    @Insert
+    suspend fun insertAll(subscriptions: List<SubscriptionEntity>)
+
+    @Query("DELETE FROM subscriptions")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -93,6 +117,15 @@ interface DueResolutionDao {
 
     @Query("DELETE FROM due_resolutions WHERE subscriptionId = :subscriptionId")
     suspend fun deleteOf(subscriptionId: String)
+
+    @Query("SELECT * FROM due_resolutions")
+    suspend fun getAll(): List<DueResolutionEntity>
+
+    @Insert
+    suspend fun insertAll(resolutions: List<DueResolutionEntity>)
+
+    @Query("DELETE FROM due_resolutions")
+    suspend fun deleteAll()
 }
 
 @Dao
@@ -108,6 +141,15 @@ interface SavingsGoalDao {
 
     @Query("DELETE FROM savings_goals WHERE month = :month")
     suspend fun delete(month: String)
+
+    @Query("SELECT * FROM savings_goals ORDER BY month")
+    suspend fun getAll(): List<SavingsGoalEntity>
+
+    @Insert
+    suspend fun insertAll(goals: List<SavingsGoalEntity>)
+
+    @Query("DELETE FROM savings_goals")
+    suspend fun deleteAll()
 }
 
 @Dao

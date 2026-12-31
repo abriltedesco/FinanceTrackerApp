@@ -21,6 +21,14 @@ class Avisos(
             if (result == SnackbarResult.ActionPerformed) undo()
         }
     }
+
+    /** Un aviso que no tiene nada para deshacer. */
+    fun informar(message: String) {
+        scope.launch {
+            host.currentSnackbarData?.dismiss()
+            host.showSnackbar(message, duration = SnackbarDuration.Long)
+        }
+    }
 }
 
 val LocalAvisos = staticCompositionLocalOf<Avisos> { error("Falta AppNavigation") }

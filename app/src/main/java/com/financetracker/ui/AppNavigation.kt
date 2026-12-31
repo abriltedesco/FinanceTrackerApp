@@ -30,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -54,11 +55,15 @@ import androidx.navigation.toRoute
 import com.financetracker.R
 import com.financetracker.data.FinanceRepository
 import com.financetracker.data.PreferenciasInicio
+import com.financetracker.data.backup.BackupService
 import com.financetracker.domain.Currency
 import com.financetracker.domain.Money
 import com.financetracker.domain.Movement
 import com.financetracker.domain.MovementType
 import com.financetracker.ui.ajustes.AjustesScreen
+import com.financetracker.ui.ajustes.AvisoDatos
+import com.financetracker.ui.ajustes.DatosViewModel
+import com.financetracker.ui.componentes.textosNegativos
 import com.financetracker.ui.ajustes.CategoriasScreen
 import com.financetracker.ui.ajustes.CategoriasViewModel
 import com.financetracker.ui.ajustes.PersonalizarInicioScreen
@@ -116,16 +121,18 @@ data object PersonalizarInicio
 fun AppNavigation(repository: FinanceRepository, preferences: PreferenciasInicio) {
     val firstUseDone by remember(repository) { repository.initialBalances.map { it.isNotEmpty() } }
         .collectAsStateWithLifecycle(null)
+    // Compartido: el aviso de una importación hecha en el primer uso se muestra ya en las secciones.
+    val datos = viewModel { DatosViewModel(BackupService(repository, System::currentTimeMillis)) }
     when (firstUseDone) {
         // Todavía leyendo: sin esto el primer uso aparecería un instante en cada apertura.
         null -> Surface(Modifier.fillMaxSize()) {}
-        false -> PrimerUsoScreen(viewModel { PrimerUsoViewModel(repository) })
-        true -> Secciones(repository, preferences)
+        false -> PrimerUsoScreen(viewModel { PrimerUsoViewModel(repository) }, datos)
+        true -> Secciones(repository, preferences, datos)
     }
 }
 
 @Composable
-private fun Secciones(repository: FinanceRepository, preferences: PreferenciasInicio) {
+private fun Secciones(repository: FinanceRepository, preferences: PreferenciasInicio, datos: DatosViewModel) {
     var currency by rememberSaveable { mutableStateOf(Currency.ARS) }
     val expenseLabel = stringResource(R.string.gasto)
     val incomeLabel = stringResource(R.string.ingreso)
@@ -150,6 +157,24 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
     val scope = rememberCoroutineScope()
     val undoLabel = stringResource(R.string.deshacer)
     val avisos = remember(repository) { Avisos(snackbarHost, scope, undoLabel) { repository.undo() } }
+
+    datos.notice?.let { notice ->
+        val message = when (notice) {
+            AvisoDatos.Exportado -> stringResource(R.string.aviso_exportado)
+            is AvisoDatos.Importado -> with(notice.result) {
+                val counts = stringResource(R.string.aviso_importado, added, updated, unchanged)
+                (listOf(counts) + textosNegativos(negatives)).joinToString("\n")
+            }
+        }
+        LaunchedEffect(notice) {
+            if (notice is AvisoDatos.Importado && notice.result.changed) {
+                avisos.cambio(message)
+            } else {
+                avisos.informar(message)
+            }
+            datos.noticeShown()
+        }
+    }
 
     fun openTab(route: Any) {
         navController.navigate(route) {
@@ -234,6 +259,7 @@ private fun Secciones(repository: FinanceRepository, preferences: PreferenciasIn
                         onSubscriptions = { navController.navigate(Suscripciones) { launchSingleTop = true } },
                         onSavingsGoal = { navController.navigate(MetaAhorro) { launchSingleTop = true } },
                         onCustomizeHome = { navController.navigate(PersonalizarInicio) { launchSingleTop = true } },
+                        datos = datos,
                     )
                 }
                 composable<Categorias> {

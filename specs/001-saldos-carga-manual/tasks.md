@@ -200,13 +200,13 @@ de un mes anterior.
 
 **Depende de**: US1, US3, US6 y US7 (exporta también suscripciones y metas).
 
-- [ ] T074 [P] [US5] Escribir `TEST/domain/BackupMergeTest.kt` con cada fila de "Combinación" de `contracts/backup-format.md`, incluidas una categoría predefinida eliminada antes de exportar, una usada por una suscripción y la reasignación de suscripciones a la categoría local
-- [ ] T075 [P] [US5] Escribir `TEST/data/BackupServiceTest.kt`: ida y vuelta completa, reimportar con 0 cambios y cada causa de rechazo de "Validación" sin modificar datos
-- [ ] T076 [US5] Implementar `MAIN/domain/BackupMerge.kt` usando `data-model.md` `Movimiento.id`, `Movimiento.updatedAt`, `Categoría.id`, `Categoría.name`, `Categoría.icon`, `Categoría.color`, `Categoría.updatedAt`, `Saldo inicial.updatedAt`, `Suscripción.id`, `Suscripción.categoryId`, `Suscripción.updatedAt`, `Resolución de vencimiento.updatedAt`, `Meta de ahorro.month` y `Meta de ahorro.updatedAt`
-- [ ] T077 [US5] Implementar el formato y la validación de `contracts/backup-format.md` en `MAIN/data/backup/BackupFormat.kt`
-- [ ] T078 [US5] Implementar `MAIN/data/backup/BackupService.kt`: exportar, e importar en una sola transacción informando agregados, actualizados, sin cambios y saldos negativos, con "Deshacer"
-- [ ] T079 [US5] Crear "Exportar" e "Importar" con el selector de archivos de Android en `MAIN/ui/ajustes/DatosViewModel.kt` y `MAIN/ui/ajustes/AjustesScreen.kt`
-- [ ] T080 [US5] Agregar "Importar un archivo" en `MAIN/ui/primeruso/PrimerUsoScreen.kt` y `MAIN/ui/primeruso/PrimerUsoViewModel.kt`, y validar User Story 5 en el teléfono
+- [X] T074 [P] [US5] Escribir `TEST/domain/BackupMergeTest.kt` con cada fila de "Combinación" de `contracts/backup-format.md`, incluidas una categoría predefinida eliminada antes de exportar, una usada por una suscripción y la reasignación de suscripciones a la categoría local
+- [X] T075 [P] [US5] Escribir `TEST/data/BackupServiceTest.kt`: ida y vuelta completa, reimportar con 0 cambios y cada causa de rechazo de "Validación" sin modificar datos
+- [X] T076 [US5] Implementar `MAIN/domain/BackupMerge.kt` usando `data-model.md` `Movimiento.id`, `Movimiento.updatedAt`, `Categoría.id`, `Categoría.name`, `Categoría.icon`, `Categoría.color`, `Categoría.updatedAt`, `Saldo inicial.updatedAt`, `Suscripción.id`, `Suscripción.categoryId`, `Suscripción.updatedAt`, `Resolución de vencimiento.updatedAt`, `Meta de ahorro.month` y `Meta de ahorro.updatedAt`
+- [X] T077 [US5] Implementar el formato y la validación de `contracts/backup-format.md` en `MAIN/data/backup/BackupFormat.kt`
+- [X] T078 [US5] Implementar `MAIN/data/backup/BackupService.kt`: exportar, e importar en una sola transacción informando agregados, actualizados, sin cambios y saldos negativos, con "Deshacer"
+- [X] T079 [US5] Crear "Exportar" e "Importar" con el selector de archivos de Android en `MAIN/ui/ajustes/DatosViewModel.kt` y `MAIN/ui/ajustes/AjustesScreen.kt`
+- [X] T080 [US5] Agregar "Importar un archivo" en `MAIN/ui/primeruso/PrimerUsoScreen.kt` y `MAIN/ui/primeruso/PrimerUsoViewModel.kt`, y validar User Story 5 en el teléfono
 
 **Checkpoint**: todas las historias funcionan.
 
